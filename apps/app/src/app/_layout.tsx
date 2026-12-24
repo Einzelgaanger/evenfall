@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { Platform } from 'react-native';
 import { router, SplashScreen, Stack, usePathname } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
@@ -10,20 +10,18 @@ import { HankenGrotesk_500Medium } from '@expo-google-fonts/hanken-grotesk/500Me
 import { HankenGrotesk_600SemiBold } from '@expo-google-fonts/hanken-grotesk/600SemiBold';
 import { APP } from '@app/core';
 import { StoreProvider, useStore } from '@/store/store';
-import { loadSession } from '@/store/account';
+import { AuthProvider, useAuth } from '@/store/session';
 import { onReminderPressed } from '@/reminders';
 
 void SplashScreen.preventAutoHideAsync();
 
 export default function Root() {
   const [fonts] = useFonts({ Literata_400Regular, Literata_500Medium, HankenGrotesk_400Regular, HankenGrotesk_500Medium, HankenGrotesk_600SemiBold });
-  return fonts ? <StoreProvider><Pages /></StoreProvider> : null;
+  return fonts ? <StoreProvider><AuthProvider><Pages /></AuthProvider></StoreProvider> : null;
 }
 function Pages() {
-  const { ready, me } = useStore(), path = usePathname();
-  const [signedIn, setSignedIn] = useState<boolean | null>(null);
+  const { ready, me } = useStore(), path = usePathname(), { signedIn } = useAuth();
   useEffect(() => { if (ready) void SplashScreen.hideAsync(); }, [ready]);
-  useEffect(() => { if (ready) void loadSession().then((s) => setSignedIn(!!s)); }, [ready, path]);
   useEffect(() => {
     if (!ready || signedIn !== false) return;
     if (path === '/sign-in' || path === '/support') return;

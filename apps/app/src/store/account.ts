@@ -5,6 +5,11 @@ import { load, save } from './disk';
 
 export type Session = { access: string; refresh: string; email: string };
 const KEY = 'draft/session';
+const listeners = new Set<() => void>();
+export function watchSession(fn: () => void) {
+  listeners.add(fn);
+  return () => { listeners.delete(fn); };
+}
 
 export async function loadSession(): Promise<Session | null> {
   const rec = (await load()).find((r) => r.key === KEY);
@@ -13,6 +18,7 @@ export async function loadSession(): Promise<Session | null> {
 export async function saveSession(session: Session | null) {
   const rec: Rec = { key: KEY, body: session, rev: 0, dirty: false, base: undefined };
   await save([rec]);
+  listeners.forEach((fn) => fn());
 }
 
 async function call(path: string, body?: unknown, token?: string) {

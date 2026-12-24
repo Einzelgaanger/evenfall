@@ -27,6 +27,15 @@ export const INSTALL = {
   ready: "Evenfall is on this device.",
 };
 
+export const LAND = {
+  lead: "Three minutes in the evening. Ten at the end of the week. It all adds up to a picture of your year, with your goals in it.",
+  sky: "A made-up year. Every ray is an evening: out is a better day, in is a harder one.",
+  touch: "Touch the sky to read a day.",
+  notYet: "Not yet.",
+  notReviewed: "Not reviewed.",
+  reviewed: "Reviewed",
+};
+
 export const HUB = {
   title: "Reviews",
   lead: "Daily, weekly, monthly, quarterly, and the year. Each one is here, with when it opens and what you have already done.",

@@ -11,7 +11,7 @@ export function Page({ look, title, lead, children, flush }: { look: LookName; t
   return (
     <LookContext.Provider value={look}>
       <StatusBar style={LOOKS[look].dark ? 'light' : 'dark'} />
-      <ScrollView style={{ flex: 1, backgroundColor: LOOKS[look].bg }} contentContainerStyle={{ paddingTop: flush ? 0 : pad.top, paddingBottom: 40 + pad.bottom, alignItems: hold ? 'center' : undefined }} keyboardShouldPersistTaps="handled">
+      <ScrollView style={{ flex: 1, backgroundColor: LOOKS[look].bg }} contentContainerStyle={{ paddingTop: flush ? 0 : pad.top, paddingBottom: 40 + pad.bottom, alignItems: 'center' }} keyboardShouldPersistTaps="handled">
         <View style={{ width: '100%', maxWidth: hold ? 640 : undefined }}>
           {title ? <View style={{ paddingHorizontal: side, paddingTop: 22, paddingBottom: 16 }}><T kind="title">{title}</T>{lead ? <T soft style={{ marginTop: 8, fontSize: 17 }}>{lead}</T> : null}</View> : null}
           {children}
