@@ -15,7 +15,7 @@ import { useLook } from '@/ui/theme';
 import { clock, dayOf, long, short, until } from '@/ui/words';
 import { dayNow, isEvening, useStore } from '@/store/store';
 import { closedIn, wrapYear } from '@/ui/wrapYear';
-import { openYearReview } from '@/site';
+import { openYearIfSignedIn } from '@/site';
 
 const ASK = { year: GOALS_COPY.year, quarter: GOALS_COPY.quarter, month: GOALS_COPY.month, week: GOALS_COPY.week } as const;
 export default function Today() {
@@ -65,7 +65,7 @@ export default function Today() {
         {yesterday ? <Button quiet onPress={() => open(owed)}>{`${dayOf(owed)} isn’t closed. You have until ${clock(me.opens)}`}</Button> : null}
         {waiting.map((w) => <Button key={w.kind} quiet={!(evening && rec.closed)} onPress={() => router.push({ pathname: '/close/[kind]/[period]', params: { kind: w.kind, period: w.period } })}>{`${REVIEW[w.kind].verb}. ${REVIEW[w.kind].minutes}`}</Button>)}
         {wrap.open ? <Button quiet={!(evening && rec.closed) || waiting.length > 0} onPress={() => router.push('/wrap')}>{WRAP_COPY.today.replace('{year}', String(wrap.year))}</Button> : null}
-        <Button quiet onPress={() => openYearReview()}>{HUB.openYear}</Button>
+        <Button quiet onPress={() => void openYearIfSignedIn(() => router.push({ pathname: '/sign-in', params: { next: 'year' } }))}>{HUB.openYear}</Button>
       </View>
     </View>
   );
@@ -81,7 +81,7 @@ export default function Today() {
       {marks.length ? <Section title="Marks"><Chips style={{ marginTop: 8 }}>{marks.map((m) => { const n = between(book.days, addDays(week, -6), date).filter((x) => x.marks[m.id]).length; const on = !!rec.marks[m.id]; return <Chip key={m.id} on={on} onPress={() => { const { [m.id]: _, ...restMarks } = rec.marks; put([[`day/${date}`, { ...rec, marks: on ? restMarks : { ...rec.marks, [m.id]: 1 } }]]); }}>{`${m.name}, ${n} of ${m.perWeek}`}</Chip>; })}</Chips></Section> : null}
       {rec.closed ? null : <Section title="Anything you’d hate to lose by tonight?"><Field value={jot} onChangeText={setJot} onBlur={() => { if (jot !== rec.line) put([[`day/${date}`, { ...rec, line: jot }]]); }} placeholder="Jot it here. It’ll be in tonight’s review" accessibilityLabel="Jot something down" style={{ marginTop: 6 }} /></Section>}
       <Section title="This week">{goals.length ? goals.map((g, i) => <GoalRow key={g.id} goal={g} all={book.goals} today={date} first={!i} />) : <T soft>No goals for this week yet. Add one on the Goals page.</T>}</Section>
-      <Section title="Opening next">{next.map((u) => <Pressable key={u.kind} accessibilityRole="button" onPress={() => u.kind === 'year' ? openYearReview() : router.push('/reviews')} style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 12, paddingVertical: 10 }}><View style={{ flex: 1 }}><T kind="goal">{REVIEW[u.kind].name}</T><T kind="small" soft>{`Opens ${short(u.opens.date)} at ${clock(u.opens.minutes)}.`}</T></View><T kind="strong" style={{ fontSize: 15 }}>{until(minutesUntil(now, u.opens))}</T></Pressable>)}</Section>
+      <Section title="Opening next">{next.map((u) => <Pressable key={u.kind} accessibilityRole="button" onPress={() => u.kind === 'year' ? void openYearIfSignedIn(() => router.push({ pathname: '/sign-in', params: { next: 'year' } })) : router.push('/reviews')} style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 12, paddingVertical: 10 }}><View style={{ flex: 1 }}><T kind="goal">{REVIEW[u.kind].name}</T><T kind="small" soft>{`Opens ${short(u.opens.date)} at ${clock(u.opens.minutes)}.`}</T></View><T kind="strong" style={{ fontSize: 15 }}>{until(minutesUntil(now, u.opens))}</T></Pressable>)}</Section>
       {ago ? <Section title={ago.name}><Pressable accessibilityRole="button" onPress={() => router.push({ pathname: '/day/[date]', params: { date: ago.date } })}><T kind="line" style={{ fontSize: 20, lineHeight: 28, marginTop: 10 }}>{ago.line}</T><T kind="small" soft style={{ marginTop: 5 }}>{long(ago.date)}</T></Pressable></Section> : null}
     </View>
   );

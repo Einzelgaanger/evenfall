@@ -7,7 +7,7 @@ import { FlowShell } from '@/ui/FlowShell';
 import { Chip, Chips, Field } from '@/ui/bits';
 import { clock } from '@/ui/words';
 import { dayNow, DEFAULTS, newId, useStore } from '@/store/store';
-import { openYearReview } from '@/site';
+import { openYearIfSignedIn } from '@/site';
 
 const TIMES = [1140, 1200, 1230, 1260, 1290, 1320];
 export default function Hello() {
@@ -32,7 +32,7 @@ export default function Hello() {
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <FlowShell step={step} of={5} title={S.t} help={S.h} onBack={step ? () => setStep(step - 1) : undefined} back="Back" next={step === 4 ? 'Start with tonight' : 'Next'} onNext={step === 4 ? finish : () => setStep(step + 1)} other={step === 0 ? { label: HELLO.look, onPress: lookAround } : undefined}>
         {S.b}
-        {step === 0 ? <View style={{ marginTop: 22 }}><Chips><Chip onPress={() => router.push('/sign-in')}>{HELLO.signIn}</Chip><Chip onPress={() => openYearReview()}>{HELLO.year}</Chip></Chips></View> : null}
+        {step === 0 ? <View style={{ marginTop: 22 }}><Chips><Chip onPress={() => router.push('/sign-in')}>{HELLO.signIn}</Chip><Chip onPress={() => void openYearIfSignedIn(() => router.push({ pathname: '/sign-in', params: { next: 'year' } }))}>{HELLO.year}</Chip></Chips></View> : null}
       </FlowShell>
     </KeyboardAvoidingView>
   );

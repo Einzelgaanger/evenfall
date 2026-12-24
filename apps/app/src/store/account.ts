@@ -31,6 +31,12 @@ export async function signUp(email: string, password: string) {
 export async function signIn(email: string, password: string) {
   return keep(await call('/api/auth/sign-in', { email, password }));
 }
+export async function forgotPassword(email: string) {
+  return call('/api/auth/forgot', { email });
+}
+export async function changePassword(session: Session, password: string) {
+  return call('/api/auth/password', { password }, session.access);
+}
 export async function refreshSession(session: Session) {
   const r = await call('/api/auth/refresh', { refresh: session.refresh });
   if (!r.ok) { await saveSession(null); return null; }

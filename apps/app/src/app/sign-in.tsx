@@ -1,19 +1,20 @@
 // Sign in or create an account with email and a password. The words come from @app/core.
 import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, View } from 'react-native';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { ACCOUNT } from '@app/core';
 import { Page } from '@/ui/Page';
 import { Button, Check, Field, Section, T } from '@/ui/bits';
 import { leave } from '@/ui/leave';
-import { agreeProfile, loadSession, readProfile, signIn, signUp } from '@/store/account';
+import { agreeProfile, forgotPassword, loadSession, readProfile, signIn, signUp } from '@/store/account';
 import { useStore } from '@/store/store';
 import { dayNow, DEFAULTS } from '@/store/store';
 import { usePad } from '@/ui/layout';
+import { openYearReview } from '@/site';
 
 export default function SignIn() {
-  const { me, put, now } = useStore(), pad = usePad();
-  const [mode, setMode] = useState<'in' | 'up'>('up'), [email, setEmail] = useState(''), [password, setPassword] = useState(''), [needAgree, setNeedAgree] = useState(false);
+  const { me, put, now } = useStore(), pad = usePad(), next = useLocalSearchParams<{ next?: string }>().next;
+  const [mode, setMode] = useState<'in' | 'up' | 'forgot'>('up'), [email, setEmail] = useState(''), [password, setPassword] = useState(''), [needAgree, setNeedAgree] = useState(false);
   const [age, setAge] = useState(false), [agree, setAgree] = useState(false), [note, setNote] = useState(''), [busy, setBusy] = useState(false);
   const fail = (error?: string) => setNote(error === 'not_ready' ? ACCOUNT.missing : error === 'bad_email' ? ACCOUNT.badEmail : error === 'weak' ? ACCOUNT.weak : error === 'taken' ? ACCOUNT.taken : error === 'bad_password' ? ACCOUNT.badPassword : ACCOUNT.tryAgain);
   const enter = async () => {
@@ -29,9 +30,17 @@ export default function SignIn() {
     if (!(p.data as { agreed?: boolean }).agreed) return setNeedAgree(true);
     finish();
   };
+  const sendReset = async () => {
+    setBusy(true); setNote('');
+    const r = await forgotPassword(email.trim());
+    setBusy(false);
+    if (!r.ok) return fail(r.data.error);
+    setNote(ACCOUNT.resetSent);
+  };
   const finish = () => {
     if (!me.joined) put([['settings', { ...DEFAULTS, ...me, name: me.name, joined: dayNow(now) }]]);
-    router.replace('/');
+    if (next === 'year') openYearReview();
+    else router.replace('/');
   };
   const saveAgree = async () => {
     const session = await loadSession();
@@ -42,9 +51,11 @@ export default function SignIn() {
     if (!r.ok) return fail(r.data.error);
     finish();
   };
+  const title = needAgree ? ACCOUNT.keep : mode === 'forgot' ? ACCOUNT.forgot : mode === 'up' ? ACCOUNT.signUp : ACCOUNT.title;
+  const lead = needAgree ? ACCOUNT.keepHelp : mode === 'forgot' ? ACCOUNT.forgotLead : mode === 'up' ? ACCOUNT.signUpLead : ACCOUNT.lead;
   return (
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <Page look="day" title={needAgree ? ACCOUNT.keep : mode === 'up' ? ACCOUNT.signUp : ACCOUNT.title} lead={needAgree ? ACCOUNT.keepHelp : mode === 'up' ? ACCOUNT.signUpLead : ACCOUNT.lead}>
+      <Page look="day" title={title} lead={lead}>
         <View style={{ paddingHorizontal: pad }}>
           <Pressable accessibilityRole="button" onPress={leave} style={{ minHeight: 44, justifyContent: 'center' }}><T soft>Back</T></Pressable>
         </View>
@@ -52,6 +63,10 @@ export default function SignIn() {
           <Pressable accessibilityRole="checkbox" aria-checked={age} onPress={() => setAge(!age)} style={{ minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 12 }}><Check state={age ? 'done' : null} /><T style={{ flex: 1 }}>{ACCOUNT.age}</T></Pressable>
           <Pressable accessibilityRole="checkbox" aria-checked={agree} onPress={() => setAgree(!agree)} style={{ minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 12 }}><Check state={agree ? 'done' : null} /><T style={{ flex: 1 }}>{ACCOUNT.agree}</T></Pressable>
           <Button disabled={!age || !agree || busy} onPress={() => void saveAgree()}>{ACCOUNT.continue}</Button>
+        </Section> : mode === 'forgot' ? <Section first>
+          <Field label={ACCOUNT.email} value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" autoComplete="email" accessibilityLabel={ACCOUNT.email} />
+          <Button style={{ marginTop: 16 }} disabled={busy || !email.trim()} onPress={() => void sendReset()}>{ACCOUNT.sendReset}</Button>
+          <Button quiet style={{ marginTop: 10 }} onPress={() => { setMode('in'); setNote(''); }}>{ACCOUNT.backToSignIn}</Button>
         </Section> : <Section first>
           <View style={{ gap: 14 }}>
             <Field label={ACCOUNT.email} value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" autoComplete="email" accessibilityLabel={ACCOUNT.email} />
@@ -59,6 +74,7 @@ export default function SignIn() {
             {mode === 'up' ? <T kind="small" soft>{ACCOUNT.passwordHelp}</T> : null}
           </View>
           <Button style={{ marginTop: 16 }} disabled={busy || !email.trim() || password.length < (mode === 'up' ? 8 : 1)} onPress={() => void enter()}>{mode === 'up' ? ACCOUNT.create : ACCOUNT.enter}</Button>
+          {mode === 'in' ? <Button quiet style={{ marginTop: 10 }} onPress={() => { setMode('forgot'); setNote(''); }}>{ACCOUNT.forgot}</Button> : null}
           <Button quiet style={{ marginTop: 10 }} onPress={() => { setMode(mode === 'up' ? 'in' : 'up'); setNote(''); }}>{mode === 'up' ? ACCOUNT.haveAccount : ACCOUNT.needAccount}</Button>
           <Button quiet style={{ marginTop: 10 }} onPress={leave}>{ACCOUNT.later}</Button>
         </Section>}

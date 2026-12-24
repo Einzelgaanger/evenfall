@@ -37,7 +37,7 @@ export default function TabsLayout() {
                   <Icon name={name} on={on} />
                   {name === 'reviews' && waiting ? <View style={{ position: 'absolute', top: -1, right: -5, width: 8, height: 8, borderRadius: 4, backgroundColor: '#ff8d69' }} /> : null}
                 </View>
-                <Text style={{ fontFamily: SANS[on ? 600 : 500], fontSize: wide ? 16 : 12, color: on ? '#fff' : '#b5d0cd' }}>{label}</Text>
+                <Text numberOfLines={1} style={{ fontFamily: SANS[on ? 600 : 500], fontSize: wide ? 16 : 12, color: on ? '#fff' : '#b5d0cd' }}>{label}</Text>
               </Pressable>
             );
           })}

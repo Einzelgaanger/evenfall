@@ -10,7 +10,7 @@ import { clock, long, nameOf, plural, short, until } from '@/ui/words';
 import { dayNow, useStore } from '@/store/store';
 import { useLook } from '@/ui/theme';
 import { closedIn, wrapYear } from '@/ui/wrapYear';
-import { openYearReview } from '@/site';
+import { openYearIfSignedIn } from '@/site';
 
 const PAST = [['days', 'Days'], ['weeks', 'Weeks'], ['months', 'Months'], ['quarters', 'Quarters']] as const;
 const FOR: Record<Kind, string> = { day: HUB.daily, week: HUB.weekly, month: HUB.monthly, quarter: HUB.quarterly, year: HUB.year };
@@ -19,7 +19,7 @@ export default function Reviews() {
   const { now, me, book, done, startOver, demo } = useStore(), today = dayNow(now), t = tonight(now, me, done), c = useLook();
   const [find, setFind] = useState(''), [past, setPast] = useState<(typeof PAST)[number][0]>('days'), [calBack, setCalBack] = useState(0);
   const wrap = wrapYear(now, me, today, (yr) => closedIn(book.days, yr)), y = wrap.year;
-  const go = (kind: Kind, period: string) => kind === 'day' ? router.push({ pathname: '/review/[date]', params: { date: period } }) : kind === 'year' ? openYearReview() : router.push({ pathname: '/close/[kind]/[period]', params: { kind, period } });
+  const go = (kind: Kind, period: string) => kind === 'day' ? router.push({ pathname: '/review/[date]', params: { date: period } }) : kind === 'year' ? void openYearIfSignedIn(() => router.push({ pathname: '/sign-in', params: { next: 'year' } })) : router.push({ pathname: '/close/[kind]/[period]', params: { kind, period } });
   const q = find.trim().toLowerCase();
   const hits = q.length > 1 ? [
     ...book.days.filter((d) => (d.line + ' ' + (d.asked?.answer ?? '')).toLowerCase().includes(q)).map((d) => ({ key: d.date, line: d.line || d.asked?.answer || '', when: long(d.date), go: () => router.push({ pathname: '/day/[date]', params: { date: d.date } }) })),
@@ -59,7 +59,7 @@ function KindSection({ kind, first, today, openDay, dayOpen, waiting, go }: { ki
     <Section title={REVIEW[kind].name} first={first}>
       <T soft>{FOR[kind]}</T>
       <T kind="small" soft style={{ marginTop: 8 }}>{kind === 'year' ? HUB.yearNow : status}</T>
-      {kind === 'year' ? <Button style={{ alignSelf: 'flex-start', marginTop: 12 }} onPress={() => openYearReview()}>{HUB.openYear}</Button>
+      {kind === 'year' ? <Button style={{ alignSelf: 'flex-start', marginTop: 12 }} onPress={() => go('year', '')}>{HUB.openYear}</Button>
         : open ? <Button style={{ alignSelf: 'flex-start', marginTop: 12 }} onPress={() => go(kind, open.period)}>{REVIEW[kind].verb}</Button>
         : kind === 'day' ? null
         : <><T kind="small" soft style={{ marginTop: 8 }}>{nameOf(kind, period)}</T>{st === 'done' ? null : <T kind="small" soft style={{ marginTop: 4 }}>{HUB.waiting}</T>}</>}

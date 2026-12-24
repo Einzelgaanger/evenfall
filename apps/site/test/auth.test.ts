@@ -1,5 +1,7 @@
 import { expect, it } from "vitest";
 import { accountsReady } from "../src/lib/server/cors";
+import { siteOrigin } from "../src/lib/server/origin";
+import { recordKey } from "../src/lib/server/records";
 import { passwordOk } from "../src/lib/password";
 
 it("knows when account settings are missing", () => {
@@ -16,4 +18,16 @@ it("asks for a password of at least eight characters", () => {
   expect(passwordOk("short")).toBe(false);
   expect(passwordOk("longenough")).toBe(true);
   expect(passwordOk("x".repeat(73))).toBe(false);
+});
+
+it("keeps a yearly sitting with the account, and turns away a made-up key", () => {
+  expect(recordKey("year/2026/gather")).toBe(true);
+  expect(recordKey("year/2026/checkins")).toBe(true);
+  expect(recordKey("year/2026/nope!")).toBe(false);
+});
+
+it("sends a password reset back to the site that asked", () => {
+  const req = new Request("https://evenfall-6345.onrender.com/api/auth/forgot", { headers: { host: "evenfall-6345.onrender.com", "x-forwarded-proto": "https" } });
+  expect(siteOrigin(req)).toBe("https://evenfall-6345.onrender.com");
+  expect(siteOrigin(new Request("http://localhost:3000/api/auth/forgot", { headers: { host: "localhost:3000" } }))).toBe("http://localhost:3000");
 });

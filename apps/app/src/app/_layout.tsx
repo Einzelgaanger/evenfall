@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { Platform } from 'react-native';
 import { router, SplashScreen, Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useFonts } from 'expo-font';
@@ -19,6 +20,12 @@ export default function Root() {
 function Pages() {
   const { ready, me } = useStore();
   useEffect(() => { if (ready) void SplashScreen.hideAsync(); }, [ready]);
+  useEffect(() => {
+    if (Platform.OS !== 'web' || typeof document === 'undefined') return;
+    if (!document.querySelector('link[rel="manifest"]')) { const link = document.createElement('link'); link.rel = 'manifest'; link.href = '/manifest.webmanifest'; document.head.appendChild(link); }
+    if (!document.querySelector('meta[name="theme-color"]')) { const meta = document.createElement('meta'); meta.name = 'theme-color'; meta.content = '#0d3236'; document.head.appendChild(meta); }
+    if ('serviceWorker' in navigator) void navigator.serviceWorker.register('/sw.js');
+  }, []);
   useEffect(() => onReminderPressed((kind, period) => router.push(kind === 'day' ? { pathname: '/review/[date]', params: { date: period } } : kind === 'year' ? '/year' : { pathname: '/close/[kind]/[period]', params: { kind, period } })), []);
   if (!ready) return null;
   return (

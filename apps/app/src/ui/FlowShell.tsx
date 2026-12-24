@@ -23,7 +23,7 @@ export function FlowShell({ step, of, title, help, children, back, onBack, next,
           <Pressable accessibilityRole="button" accessibilityHint="It stays open. Come back when you like." disabled={!later} onPress={later} style={(st) => { const { pressed, focused } = hit(st); return [{ width: 86, minHeight: 44, justifyContent: 'center', paddingHorizontal: 6, opacity: pressed ? 0.7 : 1 }, press, ring(c, focused)]; }}>{later ? <T soft style={{ textAlign: 'right' }}>Later</T> : null}</Pressable>
         </View>
         <ScrollView style={{ flex: 1 }} contentContainerStyle={{ padding: 20, paddingBottom: 30, width: '100%', maxWidth: 640, alignSelf: 'center' }} keyboardShouldPersistTaps="handled"><T kind="title" style={{ fontSize: 30, lineHeight: 35 }}>{title}</T>{help ? <T soft style={{ marginTop: 8, fontSize: 16.5 }}>{help}</T> : null}<View style={{ marginTop: 24 }}>{children}</View></ScrollView>
-        <View style={{ borderTopWidth: 1, borderColor: c.line, padding: 20, paddingTop: 12, paddingBottom: Math.max(18, pad.bottom), gap: 10, width: '100%', maxWidth: 640, alignSelf: 'center' }}><Button disabled={!ready} onPress={onNext}>{next}</Button>{other ? <Button quiet onPress={other.onPress}>{other.label}</Button> : null}</View>
+        <View style={{ borderTopWidth: 1, borderColor: c.line, paddingHorizontal: 20, paddingTop: 12, paddingBottom: Math.max(18, pad.bottom), gap: 10, width: '100%', maxWidth: 640, alignSelf: 'center' }}><Button disabled={!ready} onPress={onNext}>{next}</Button>{other ? <Button quiet onPress={other.onPress}>{other.label}</Button> : null}</View>
       </View>
     </LookContext.Provider>
   );

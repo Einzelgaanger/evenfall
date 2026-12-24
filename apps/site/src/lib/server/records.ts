@@ -6,6 +6,7 @@ import { z } from "zod";
 import { open, seal, slotFor } from "./crypto";
 
 const KEY = /^(settings|(day|week)\/\d{4}-\d{2}-\d{2}|month\/\d{4}-\d{2}|quarter\/\d{4}-Q[1-4]|year\/\d{4}\/[a-z-]{2,20}|(goal|mark|thing|person|forecast|watch)\/[\w-]{1,64})$/;
+export const recordKey = (key: string) => KEY.test(key);
 export const SyncIn = z.object({
   after: z.number().int().min(0),
   changes: z.array(z.object({ key: z.string().regex(KEY), body: z.unknown(), rev: z.number().int().min(0) })).max(200),

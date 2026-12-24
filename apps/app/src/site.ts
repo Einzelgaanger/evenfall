@@ -19,3 +19,9 @@ export function openYearReview() {
   if (Platform.OS === 'web' && typeof window !== 'undefined') window.location.assign(url);
   else void Linking.openURL(url);
 }
+
+export async function openYearIfSignedIn(goSignIn: () => void) {
+  const { loadSession } = await import('@/store/account');
+  if (!(await loadSession())) return goSignIn();
+  openYearReview();
+}

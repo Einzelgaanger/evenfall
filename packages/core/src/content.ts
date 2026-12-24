@@ -19,6 +19,14 @@ export const REVIEW: Record<Kind, { name: string; verb: string; closed: string; 
   year: { name: "Year", verb: "Close the year", closed: "{year} closed", minutes: "Seven sittings, two hours or so in all", opens: "Opens on 26 December, and stays open until the end of January" },
 };
 
+export const INSTALL = {
+  title: "Install Evenfall",
+  lead: "Add it to your home screen and open it like an app.",
+  action: "Install",
+  iphone: "On iPhone, tap Share, then Add to Home Screen.",
+  ready: "Evenfall is on this device.",
+};
+
 export const HUB = {
   title: "Reviews",
   lead: "Daily, weekly, monthly, quarterly, and the year. Each one is here, with when it opens and what you have already done.",
@@ -26,12 +34,13 @@ export const HUB = {
   weekly: "Once a week: see the seven days together, keep one line, and set next week.",
   monthly: "Once a month: name it, see where your time went, and set next month.",
   quarterly: "Four times a year: look at three months, and decide what to keep or let go.",
-  year: "The 2026 review. Seven sittings. You can start it now, on its own page. No account is needed.",
-  yearNow: "It keeps what you type in your browser.",
-  yearLater: "The yearly review inside the app opens on 26 December. Until then, use the 2026 page.",
+  year: "The 2026 review. Seven sittings. Sign in to open it. It stays with your account.",
+  yearNow: "It is kept with your account.",
+  yearLater: "The yearly review inside the app opens on 26 December. Until then, the 2026 review is here after you sign in.",
   yearTitle: "The year",
   yearPage: "2026 review, 2027 plan",
-  yearPageHelp: "Seven sittings, one an evening. It keeps what you type in your browser. No account is needed for this page.",
+  yearPageHelp: "Seven sittings, one an evening. Sign in to open it. What you write is scrambled and kept with your account.",
+  yearNeed: "Sign in to open the 2026 review.",
   openYear: "Open the 2026 review",
   openNow: "Open now",
   opens: "Opens",
@@ -64,7 +73,7 @@ export const HELLO = {
   start: "Start tonight",
   look: "Look around first",
   year: "Do the 2026 review",
-  startHelp: "No account needed to try it. Sign in when you want this year kept, and on your other devices.",
+  startHelp: "No account needed to try the evenings. Sign in when you want this year kept, and to open the 2026 review.",
 };
 
 export const ACCOUNT = {
@@ -90,12 +99,23 @@ export const ACCOUNT = {
   signOut: "Sign out",
   keep: "Keep this year safe",
   keepHelp: "Sign in and there is a scrambled copy, so a lost phone or a cleared browser does not lose your year.",
-  missing: "Accounts are not set up on this computer yet. You can still use the app here.",
+  missing: "Accounts are not ready yet. You can still use the evenings here.",
   badEmail: "That email does not look right.",
   badPassword: "That email or password did not work.",
   weak: "Use a password of at least eight characters.",
   taken: "That email already has an account. Sign in instead.",
   tryAgain: "That did not go through. Try again in a moment.",
+  forgot: "Forgot your password?",
+  forgotLead: "Type your email and we will send a link to choose a new password.",
+  sendReset: "Send the link",
+  resetSent: "If that email has an account, a link is on its way. Open it to choose a new password.",
+  newPassword: "A new password",
+  savePassword: "Save the new password",
+  resetDone: "Your password is changed. Sign in with it.",
+  resetBad: "That link has expired. Ask for a new one.",
+  changePassword: "Change password",
+  passwordSaved: "Your password is changed.",
+  backToSignIn: "Back to sign in",
 };
 
 export const PLAN = {

@@ -2,13 +2,17 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d3236">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icon-192.png">
 <title>2026 review, 2027 plan</title>
-<meta name="description" content="Close 2026 from the evidence, then build a 2027 that fits in your week. Seven sittings, no sign-in.">
+<meta name="description" content="Close 2026 from the evidence, then build a 2027 that fits in your week. Seven sittings. Sign in to open it.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/literata@5.3.1/opsz.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/hanken-grotesk@5.3.1/index.css">
 <!--
-  The 2026 review, on one page. No sign-in and no server: what people type stays in their own browser.
+  The 2026 review, on one page. Sign in to open it. Answers are scrambled and kept with the account.
   It's here because the app's own yearly review comes last (docs/BUILD_GUIDE.md, section 13). Take it down after January.
 -->
 <style>
@@ -44,14 +48,15 @@ button{cursor:pointer;background:none;border:0;min-height:44px}
 [hidden]{display:none!important}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-@media(max-width:600px){html{scroll-padding-top:110px}}
+@media(max-width:600px){html{scroll-padding-top:110px}.nums{grid-template-columns:minmax(0,1fr)}.bar{flex-wrap:wrap;row-gap:4px}#status{margin-left:0;width:100%;text-align:left}}
+body.hold{visibility:hidden}
 </style>
 </head>
-<body data-year="2026">
+<body data-year="2026" class="hold">
 
 <style>
 .ref{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:center;background:#fff;color:#0d3236;padding:4px var(--gut);font-size:14.5px;color-scheme:light}.ref button{min-height:36px;text-decoration:underline;text-underline-offset:3px;font-weight:600}.ref label{display:flex;gap:8px;align-items:center}.ref select{width:auto;min-height:34px;padding:3px 28px 3px 10px;font-size:14.5px;background-color:#f2f5f4;border-color:#6b8886}
-.top{position:sticky;top:0;z-index:9;background:#092629;color:#f4f9f7;color-scheme:dark}
+.top{position:sticky;top:0;z-index:9;background:#092629;color:#f4f9f7;color-scheme:dark;padding-top:env(safe-area-inset-top)}
 .bar{display:flex;align-items:center;gap:14px;min-height:50px;padding-inline:var(--gut)}
 .home{font-weight:600;text-decoration:none;white-space:nowrap}
 #status{font-size:14.5px;color:#b5d0cd;margin-left:auto;text-align:right;line-height:1.25}
@@ -66,7 +71,7 @@ button{cursor:pointer;background:none;border:0;min-height:44px}
 <style>.ref,.deeper,#reading,#argue{display:none!important}.rules .link{display:inline;min-height:0;padding:0;font-size:inherit}.talk{display:block;text-align:center;padding:26px 0 34px;font-size:15px}.keepit{display:grid;gap:14px;margin-top:26px;padding-top:22px;border-top:1px solid var(--line)}</style>
 <div class="ref"><span>Reference copy. What you type stays in this browser.</span><button type="button" data-act="fill">Fill with a made-up year</button><button type="button" data-act="wipe">Clear it</button><label>Other screens <select id="extra"><option value="">Choose</option></select></label></div>
 <div class="top">
- <div class="bar"><a class="home" href="#overview">Year review</a><span id="status" role="status" aria-live="polite"></span></div>
+ <div class="bar"><a class="home" href="/app">Evenfall</a><span id="status" role="status" aria-live="polite"></span></div>
  <nav id="nav" aria-label="Sittings"></nav>
 </div>
 
@@ -94,7 +99,7 @@ button{cursor:pointer;background:none;border:0;min-height:44px}
 .sit .n{text-align:right;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
 .emb{width:86px;height:58px;display:block}
 @media(max-width:760px){.sit a{grid-template-columns:64px minmax(0,1fr) auto}.emb{width:64px;height:44px}.sit .leave{display:none}}
-.foot{background:var(--dusk);color:#f4f9f7;color-scheme:dark;--soft:#b5d0cd;--line:#31686d;--accent:#ff8d69;padding-block:clamp(34px,5vw,60px)}
+.foot{background:var(--dusk);color:#f4f9f7;color-scheme:dark;--soft:#b5d0cd;--line:#31686d;--accent:#ff8d69;padding-block:clamp(34px,5vw,60px);padding-bottom:max(clamp(34px,5vw,60px),env(safe-area-inset-bottom))}
 .foot .wrap{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:34px 56px}
 .rules{margin:18px 0 0;padding:0;list-style:none}.rules li{padding:11px 0;border-top:1px solid var(--line)}
 .srcs{margin:18px 0 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 34px}
@@ -669,10 +674,18 @@ checkins:{}};
 
 /* ---------- keeping it: this browser only. The site saves to an account instead ---------- */
 const DOCS=['meta','gather','ledger','replays','under','mirror','paths','commit','checkins'],S={};DOCS.forEach(d=>S[d]={});
-const KEY='year-review:2026';
+let KEY='year-review:2026';
+const account={session:null,rev:{},timer:0};
 const get=(d,p)=>p.split('.').reduce((o,k)=>o==null?undefined:o[k],S[d]);
 const dig=(o,p,v)=>{const k=p.split('.'),z=k.pop();for(const x of k)o=isObj(o[x])?o[x]:(o[x]={});o[z]=v};
-const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}$('#status').textContent='Kept in this browser'};
+const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}$('#status').textContent='Kept on this device';clearTimeout(account.timer);account.timer=setTimeout(()=>void pushYear().then(()=>{$('#status').textContent='Kept with your account'}).catch(()=>{$('#status').textContent='Kept on this device. It will save when you are back.'}),700)};
+function idb(){return new Promise((ok,no)=>{const q=indexedDB.open('evenings',1);q.onupgradeneeded=()=>q.result.createObjectStore('recs',{keyPath:'key'});q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)})}
+async function readSession(){try{const db=await idb();const rec=await new Promise((ok,no)=>{const g=db.transaction('recs').objectStore('recs').get('draft/session');g.onsuccess=()=>ok(g.result);g.onerror=()=>no(g.error)});return rec&&rec.body&&typeof rec.body==='object'?rec.body:null}catch{return null}}
+async function writeSession(session){const db=await idb();await new Promise((ok,no)=>{const t=db.transaction('recs','readwrite');t.objectStore('recs').put({key:'draft/session',body:session,rev:0,dirty:false});t.oncomplete=()=>ok();t.onerror=()=>no(t.error)})}
+async function api(path,body,token){const res=await fetch(path,{method:body===undefined?'GET':'POST',headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:body===undefined?undefined:JSON.stringify(body)});return{ok:res.ok,status:res.status,data:await res.json().catch(()=>({}))}}
+function uid(token){try{return JSON.parse(atob(token.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).sub||''}catch{return''}}
+async function pullYear(){let after=0,more=true;while(more){let r=await api('/api/sync',{after,changes:[]},account.session.access);if(r.status===401){const n=await api('/api/auth/refresh',{refresh:account.session.refresh});if(!n.ok)throw new Error('sign_in');account.session=n.data;await writeSession(n.data);r=await api('/api/sync',{after,changes:[]},account.session.access)}if(!r.ok)throw new Error('try_again');for(const c of r.data.changes||[]){const m=/^year\/2026\/([a-z-]+)$/.exec(c.key);if(m&&DOCS.includes(m[1])){S[m[1]]=c.body&&typeof c.body==='object'?c.body:{};account.rev[m[1]]=c.rev}}after=r.data.after;more=!!r.data.more}}
+async function pushYear(){if(!account.session)return;const changes=DOCS.map(d=>({key:'year/2026/'+d,body:S[d],rev:account.rev[d]||0}));let r=await api('/api/sync',{after:0,changes},account.session.access);if(r.status===401){const n=await api('/api/auth/refresh',{refresh:account.session.refresh});if(!n.ok)throw new Error('sign_in');account.session=n.data;await writeSession(n.data);r=await api('/api/sync',{after:0,changes},account.session.access)}if(!r.ok)throw new Error('try_again');for(const s of r.data.saved||[]){const d=s.key.split('/')[2];if(d)account.rev[d]=s.rev}for(const c of r.data.conflicts||[]){const d=(c.key||'').split('/')[2];if(d&&DOCS.includes(d)){S[d]=c.body&&typeof c.body==='object'?c.body:{};account.rev[d]=c.rev}}}
 function put(d,p,v){dig(S[d],p,v);keep();soon()}
 const list=(d,p)=>Object.entries(get(d,p)||{}).filter(([,v])=>isObj(v)&&!v.gone).map(([id,v])=>({id,...v})).sort((a,b)=>(a.o??1e15)-(b.o??1e15)||a.id.localeCompare(b.id));
 const projects=()=>list('ledger','projects'),isOpen=CALC.isOpen,name=()=>get('meta','name')||'';
@@ -732,7 +745,7 @@ overview(){
  return`<section class="sky"><div class="intro"><h1>2026 review, 2027 plan</h1><p>Seven sittings, one an evening. The first five close 2026 from the evidence. The last two build a 2027 that fits in your week.</p><a class="btn" href="#${next?next.id:'one-page'}">${!next?'See the one page':begun?'Carry on with '+next.n:'Start with '+next.n}</a></div><div class="arcs waits" id="arcs"></div></section>
  <section class="ground"><div class="cap"><p data-live="caption"></p><p class="small" data-live="evenings"></p></div><div class="tonight"><h2>Do this one tonight</h2><p>Ask three people for an outside view. You’ll need their replies for Mirror, and replies take days.</p><div class="row"><button type="button" class="btn" data-act="msg">Copy the message</button><button type="button" class="quiet" data-act="sent" aria-pressed="${!!get('mirror','sent')}">${get('mirror','sent')?'Sent':'Mark as sent'}</button></div></div></section>
  <div class="wrap" style="--e1:#e2572e;--e2:#0d3236;--e3:#fff"><ol class="sit">${SIT.map(s=>{const[a,b]=prog(s.id);return`<li><a href="#${s.id}">${emb(s.id)}<div><h2>${s.n}</h2><p>${s.does}</p></div><p class="leave">${s.leave}</p><span class="n">${a?`${a} of ${b}`:''}</span></a></li>`}).join('')}</ol></div>
- <footer class="foot"><div class="wrap"><div><h2>House rules</h2><ul class="rules"><li>Write badly and fast. Nobody marks this.</li><li>Skip anything. If a question opens something heavy, stop there and talk to someone you trust. It’ll keep.</li><li>Everything saves as you type, in this browser. Nobody else can see it, and nothing is sent anywhere.</li><li>Before you stop for the night, <button type="button" class="link" data-act="save">save a copy</button>. An iPhone can clear what a page has kept if you don’t come back for a week.</li></ul></div>
+ <footer class="foot"><div class="wrap"><div><h2>House rules</h2><ul class="rules"><li>Write badly and fast. Nobody marks this.</li><li>Skip anything. If a question opens something heavy, stop there and talk to someone you trust. It’ll keep.</li><li>Everything saves as you type, with your account. It is scrambled before it is stored.</li><li>Before you stop for the night, <button type="button" class="link" data-act="save">save a copy</button>. An iPhone can clear what a page has kept if you don’t come back for a week.</li></ul></div>
  <div><h2>Where the method comes from</h2><dl class="srcs">${SRC.map(([a,b,u,n])=>`<div><dt>${a}</dt><dd>${b} <a href="${u}">${n}</a></dd></div>`).join('')}</dl><p class="small" style="margin-top:18px">These back the individual pieces. None of them tested a year review like this one.</p></div></div></footer>`},
 gather(){const x=list('gather','numsx');
  return head(SIT[0])+`<div class="wrap">${ask('gather','recall',{rows:5,plain:1})}
@@ -950,9 +963,21 @@ $('#extra').innerHTML='<option value="">Choose</option>'+Object.entries(EXTRA).m
 $('#extra').onchange=e=>{if(e.target.value)location.hash=e.target.value};
 
 /* ---------- start ---------- */
-try{const old=JSON.parse(localStorage.getItem(KEY)||'null');if(isObj(old))DOCS.forEach(d=>S[d]=old[d]||{})}catch{}
-$('#status').textContent='Kept in this browser';
-render();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js');
+(async()=>{
+  let session=await readSession();
+  if(!session){location.replace('/app/sign-in?next=year');return}
+  let me=await api('/api/me',undefined,session.access);
+  if(me.status===401){const n=await api('/api/auth/refresh',{refresh:session.refresh});if(!n.ok){location.replace('/app/sign-in?next=year');return}session=n.data;await writeSession(session);me=await api('/api/me',undefined,session.access)}
+  if(!me.ok||!me.data.agreed){location.replace('/app/sign-in?next=year');return}
+  account.session=session;KEY='year-review:2026:'+uid(session.access);
+  try{const old=JSON.parse(localStorage.getItem(KEY)||localStorage.getItem('year-review:2026')||'null');if(isObj(old))DOCS.forEach(d=>S[d]=old[d]||{})}catch{}
+  try{await pullYear()}catch{}
+  try{await pushYear()}catch{}
+  document.body.classList.remove('hold');
+  $('#status').textContent='Kept with your account';
+  render();
+})();
 }
 </script>
 </body>

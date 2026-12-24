@@ -3,9 +3,10 @@ import { useEffect, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { router } from 'expo-router';
 import { ACCOUNT, LOOK, SUPPORT, type Mark, type Settings, type Thing } from '@app/core';
-import { loadSession, makeLookLink, readLooks, saveSession, type Session } from '@/store/account';
+import { changePassword, loadSession, makeLookLink, readLooks, saveSession, type Session } from '@/store/account';
 import { Page } from '@/ui/Page';
 import { Button, Chip, Chips, Field, Section, T } from '@/ui/bits';
+import { usePad } from '@/ui/layout';
 import { leave } from '@/ui/leave';
 import { asMarkdown, handOver } from '@/ui/take';
 import { clock, WEEKDAYS } from '@/ui/words';
@@ -18,6 +19,7 @@ export default function You() {
   const { me, book, put, demo, startOver } = useStore();
   const [mark, setMark] = useState(''), [thing, setThing] = useState(''), [person, setPerson] = useState(''), [gone, setGone] = useState(false), [word, setWord] = useState('');
   const [session, setSession] = useState<Session | null>(null), [link, setLink] = useState(''), [looks, setLooks] = useState<{ id: string; text: string; at: string }[]>([]), [lookNote, setLookNote] = useState('');
+  const [nextPass, setNextPass] = useState(''), [passNote, setPassNote] = useState(''), pad = usePad();
   useEffect(() => { void loadSession().then(setSession); }, []);
   useEffect(() => {
     if (!session) return;
@@ -36,13 +38,13 @@ export default function You() {
   const save = (x: Partial<typeof me>) => put([['settings', { ...me, ...x }]]);
   return (
     <Page look="day">
-      <View style={{ paddingHorizontal: 20, paddingTop: 12 }}>
+      <View style={{ paddingHorizontal: pad, paddingTop: 12 }}>
         <Pressable accessibilityRole="button" onPress={leave} style={{ minHeight: 44, justifyContent: 'center' }}><T soft>Back</T></Pressable>
         <T kind="title">{me.name || 'You'}</T>
         <T soft style={{ marginTop: 8 }}>What the app knows to ask about, and when.</T>
       </View>
       <Section title={ACCOUNT.account}>
-        {session ? <><T>{ACCOUNT.signedIn.replace('{email}', session.email)}</T><Button quiet style={{ alignSelf: 'flex-start', marginTop: 12 }} onPress={() => { void saveSession(null).then(() => { setSession(null); setLooks([]); setLink(''); }); }}>{ACCOUNT.signOut}</Button></> : <><T kind="small" soft>{ACCOUNT.keepHelp}</T><Button quiet style={{ alignSelf: 'flex-start', marginTop: 12 }} onPress={() => router.push('/sign-in')}>{ACCOUNT.signIn}</Button></>}
+        {session ? <><T>{ACCOUNT.signedIn.replace('{email}', session.email)}</T><Field label={ACCOUNT.newPassword} value={nextPass} onChangeText={setNextPass} secureTextEntry autoCapitalize="none" autoComplete="new-password" accessibilityLabel={ACCOUNT.newPassword} style={{ marginTop: 12 }} /><Button quiet style={{ alignSelf: 'flex-start', marginTop: 12 }} disabled={nextPass.length < 8} onPress={() => { void changePassword(session, nextPass).then((r) => { setPassNote(r.ok ? ACCOUNT.passwordSaved : r.data.error === 'weak' ? ACCOUNT.weak : ACCOUNT.tryAgain); if (r.ok) setNextPass(''); }); }}>{ACCOUNT.changePassword}</Button>{passNote ? <T kind="small" soft style={{ marginTop: 8 }}>{passNote}</T> : null}<Button quiet style={{ alignSelf: 'flex-start', marginTop: 12 }} onPress={() => { void saveSession(null).then(() => { setSession(null); setLooks([]); setLink(''); }); }}>{ACCOUNT.signOut}</Button></> : <><T kind="small" soft>{ACCOUNT.keepHelp}</T><Button quiet style={{ alignSelf: 'flex-start', marginTop: 12 }} onPress={() => router.push('/sign-in')}>{ACCOUNT.signIn}</Button></>}
       </Section>
       <Section title={LOOK.title}>
         <T kind="small" soft>{session ? LOOK.lead : LOOK.needSign}</T>
