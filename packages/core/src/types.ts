@@ -5,7 +5,7 @@ export type DateKey = string;
 export type Feel = -2 | -1 | 0 | 1 | 2; // Drained, Low, Level, Good, Alive
 export type Kind = "day" | "week" | "month" | "quarter" | "year";
 
-// One of the (up to) three things someone chose the night before.
+// One of the things someone chose for a day. Three is the usual start. More can be added.
 export type Task = {
   id: string;
   text: string;

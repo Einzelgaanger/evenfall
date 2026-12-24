@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from 'react-native';
-import { GOALS_COPY, lastDay, periodOf, yearly, type Goal } from '@app/core';
+import { GOALS_COPY, lastDay, periodOf, PLAN, yearly, type Goal } from '@app/core';
 import { Button, Field, Segments, T } from './bits';
 import { LookContext, LOOKS } from './theme';
 import { newId, useStore } from '@/store/store';
@@ -33,7 +33,7 @@ export function GoalForm({ kind, period, goal, onClose }: { kind: Goal['kind']; 
               {text.trim() ? <>
                 <Segments label="How you’ll know" options={TYPES} value={type} onChange={setType} />
                 {type === 'tick' ? null : <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>{type === 'number' ? <Field label="From" value={from} onChangeText={setFrom} keyboardType="numeric" accessibilityLabel="From" style={{ flex: 1, minWidth: 90 }} /> : null}<Field label={type === 'times' ? 'How many times' : 'To'} value={target} onChangeText={setTarget} keyboardType="numeric" accessibilityLabel="Target" style={{ flex: 1, minWidth: 90 }} />{type === 'number' ? <Field label="Unit" value={unit} onChangeText={setUnit} accessibilityLabel="Unit" style={{ flex: 1, minWidth: 90 }} /> : null}</View>}
-                {parents.length ? <View style={{ gap: 8 }}><T kind="small" soft>Part of</T>{parents.map((g) => <Pressable key={g.id} accessibilityRole="button" aria-selected={parent === g.id} onPress={() => setParent(parent === g.id ? null : g.id)} style={{ minHeight: 44, justifyContent: 'center' }}><T style={{ fontWeight: parent === g.id ? '600' : '400' }}>{parent === g.id ? `Part of “${g.text}”` : g.text}</T></Pressable>)}</View> : up ? <T kind="small" soft>{`Set a ${up} goal first if you want this to sit under one.`}</T> : null}
+                {parents.length ? <View style={{ gap: 8 }}><T kind="small" soft>{PLAN.part}</T><T kind="small" soft>{PLAN.partHelp}</T>{parents.map((g) => <Pressable key={g.id} accessibilityRole="button" aria-selected={parent === g.id} onPress={() => setParent(parent === g.id ? null : g.id)} style={{ minHeight: 44, justifyContent: 'center' }}><T style={{ fontWeight: parent === g.id ? '600' : '400' }}>{parent === g.id ? `Part of “${g.text}”` : g.text}</T></Pressable>)}</View> : up ? <T kind="small" soft>{PLAN.partHelp}</T> : null}
                 {yearly.isAvoiding(text) ? <T kind="small" soft>This is phrased as something to avoid. What would you be doing instead?</T> : null}
               </> : null}
               <Button onPress={save} disabled={!text.trim()}>{goal ? GOALS_COPY.save : GOALS_COPY.add}</Button>

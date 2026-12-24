@@ -129,10 +129,14 @@ describe("goals", () => {
     expect(once.today.three[0]).toMatchObject({ state: "moved", moves: 1 });
     expect(once.tomorrow.three).toEqual([{ id: "t1", text: "Ring the bank", goal: "w", state: null, moves: 1 }]);
     expect(once.placed).toBe(true);
-    const full = blank("2027-04-07", { closed: false, three: [{ id: "a", text: "A", goal: null, state: null }, { id: "b", text: "B", goal: null, state: null }, { id: "c", text: "C", goal: null, state: null }] });
+    const open = blank("2027-04-07", { closed: false, three: [{ id: "a", text: "A", goal: null, state: null }, { id: "b", text: "B", goal: null, state: null }, { id: "c", text: "C", goal: null, state: null }] });
+    const more = c.pushTask(today, open, "t1")!;
+    expect(more.placed).toBe(true);
+    expect(more.tomorrow.three).toHaveLength(4);
+    const full = blank("2027-04-07", { closed: false, three: Array.from({ length: c.PLAN_MAX }, (_, i) => ({ id: `f${i}`, text: `F${i}`, goal: null, state: null })) });
     const again = c.pushTask(today, full, "t1")!;
     expect(again.placed).toBe(false);
-    expect(again.tomorrow.three).toHaveLength(3);
+    expect(again.tomorrow.three).toHaveLength(c.PLAN_MAX);
     expect(c.pushTask(once.today, once.tomorrow, "t1")).toBeNull();
     expect(c.pushTask({ ...today, closed: true }, empty, "t1")).toBeNull();
     expect(c.pushTask({ ...today, closed: true }, empty, "t1", true)?.today.three[0].state).toBe("moved");
@@ -145,9 +149,11 @@ describe("goals", () => {
     const next = c.writePlan(day, [{ id: "t1", text: "Call the bank", goal: "w", state: null }, { id: "t3", text: "Read", goal: null, state: null }]);
     expect(next.three).toEqual([{ id: "t1", text: "Call the bank", goal: "w", state: "done" }, { id: "t3", text: "Read", goal: null, state: null }]);
   });
-  it("keeps at most three things for tomorrow", () => {
+  it("keeps more than three things for a day, up to the cap", () => {
     const next = c.writeTomorrow(blank("2027-04-07", { closed: false }), [{ id: "1", text: "  One  ", goal: null, state: null }, { id: "2", text: "", goal: null, state: null }, { id: "3", text: "Three", goal: "w", state: null }, { id: "4", text: "Four", goal: null, state: null }]);
     expect(next.three.map((t) => t.text)).toEqual(["One", "Three", "Four"]);
+    const many = c.writePlan(blank("2027-04-07", { closed: false }), Array.from({ length: c.PLAN_MAX + 2 }, (_, i) => ({ id: String(i), text: `Thing ${i}`, goal: null, state: null })));
+    expect(many.three).toHaveLength(c.PLAN_MAX);
   });
   it("lists this week's goals, then this month's, for a daily review", () => {
     const week = g({ id: "w", kind: "week", period: "2027-04-11" });

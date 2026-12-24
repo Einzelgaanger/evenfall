@@ -38,7 +38,7 @@ export function milestones(book: Book, today: DateKey): Milestone[] {
   steps("Goals", "gl", [[1, "First goal done", "Finish any goal"], [10, "Ten goals", "Finish ten"], [25, "Twenty-five goals", "Finish twenty-five"], [50, "Fifty goals", "Finish fifty"]], finished.map((f) => f.at));
   steps("Goals", "gq", [[1, "A quarter’s goal", "Finish a goal set for a whole quarter"]], reach(["quarter"]));
   steps("Goals", "gy", [[1, "A year’s goal", "Finish a goal set for the whole year"]], reach(["year"]));
-  const full = days.filter((d) => d.three.length === 3 && d.three.every((t) => t.state === "done")).map((d) => d.date);
+  const full = days.filter((d) => d.three.length >= 3 && d.three.every((t) => t.state === "done")).map((d) => d.date);
   steps("Goals", "th", [[1, "Three of three", "Do all three things in a day"], [50, "Three of three, fifty times", "Do all three on fifty days"]], full);
 
   /* marks: weeks in a row on target, best over all marks */

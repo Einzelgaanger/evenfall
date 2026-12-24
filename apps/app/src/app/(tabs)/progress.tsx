@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { router } from 'expo-router';
-import { addDays, AREAS, daysBetween, digest, digestOf, factorsFor, feelWord, firstDay, headline, hours, lastDay, markWeeks, mean, milestones, nextPeriod, nextUp, PATTERN, patterns, percent, periodOf, periodsWithDays, signed, yearly, type Goal } from '@app/core';
+import { addDays, AREAS, daysBetween, digest, digestOf, factorsFor, feelWord, firstDay, headline, hours, lastDay, markWeeks, mean, milestones, nextPeriod, nextUp, PATTERN, patterns, percent, periodOf, periodsWithDays, PLAN, signed, yearly, type Goal } from '@app/core';
 import { Page } from '@/ui/Page';
 import { Button, Section, Segments, T } from '@/ui/bits';
 import { SkyGradient } from '@/ui/Dial';
@@ -49,7 +49,7 @@ export default function Progress() {
       </View>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
         <Stat name="Evenings closed" value={`${d.evenings}`} extra={`of ${d.possible}`} was={prev ? `${by}: ${prev.evenings} of ${prev.possible}` : ' '} spark={hist.length > 2 ? hist.map((x) => (x.possible ? x.evenings / x.possible : null)) : []} />
-        <Stat name="The three, done" value={percent(d.three.rate)} was={prev?.three.rate != null ? `${by}: ${percent(prev.three.rate)}` : d.three.set ? `${d.three.done} of ${d.three.set}` : ' '} spark={hist.length > 2 ? hist.map((x) => x.three.rate) : []} right />
+        <Stat name={PLAN.doneRate} value={percent(d.three.rate)} was={prev?.three.rate != null ? `${by}: ${percent(prev.three.rate)}` : d.three.set ? `${d.three.done} of ${d.three.set}` : ' '} spark={hist.length > 2 ? hist.map((x) => x.three.rate) : []} right />
         {hide ? null : <Stat name="How it felt" value={d.feel === null ? '–' : feelWord(d.feel)} extra={d.feel === null ? '' : signed(d.feel)} was={prev?.feel != null ? `${by}: ${signed(prev.feel)}` : ' '} spark={hist.length > 2 ? hist.map((x) => (x.feel === null ? null : x.feel + 2)) : []} />}
         <Stat name="Sleep" value={hours(d.sleep)} was={prev?.sleep != null ? `${by}: ${hours(prev.sleep)}` : ' '} spark={hist.length > 2 ? hist.map((x) => x.sleep) : []} right={!hide} />
       </View>

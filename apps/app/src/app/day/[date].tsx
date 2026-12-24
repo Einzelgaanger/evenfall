@@ -1,6 +1,6 @@
 import { Pressable, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
-import { dayScore, feelWord, GENERAL, GOALS_COPY, hours, livingGoals, WEEKLY_GLAD } from '@app/core';
+import { dayScore, feelWord, GENERAL, GOALS_COPY, hours, livingGoals, PLAN, WEEKLY_GLAD } from '@app/core';
 import { Page } from '@/ui/Page';
 import { Button, Check, Section, T } from '@/ui/bits';
 import { GoalRow } from '@/ui/GoalRow';
@@ -21,7 +21,7 @@ export default function OneDay() {
         <View style={{ flexDirection: 'row', gap: 16, alignItems: 'center', marginTop: 8 }}>{me.hideFeel ? null : <Sun feel={r.closed ? r.feel : null} size={76} />}<View style={{ flex: 1 }}><T kind="title">{long(date)}</T><T soft>{r.closed ? [score.planned ? GOALS_COPY.dayScore.replace('{done}', String(score.done)).replace('{planned}', String(score.planned)).replace('{toward}', String(score.toward)).replace(/\.$/, '') : GOALS_COPY.dayScoreNone.replace(/\.$/, ''), me.hideFeel ? null : feelWord(r.feel ?? 0), r.sleep !== null ? `Slept ${hours(r.sleep)}` : null].filter(Boolean).join('. ') + '.' : 'Not reviewed.'}</T></View></View>
       </View>
       {goals.length ? <Section title={GOALS_COPY.thisWeek}>{goals.filter((g) => g.kind === 'week').map((g, i) => <GoalRow key={g.id} goal={g} all={book.goals} today={date} first={!i} />)}{goals.some((g) => g.kind === 'month') ? <><T kind="small" soft style={{ marginTop: 16 }}>{GOALS_COPY.thisMonth}</T>{goals.filter((g) => g.kind === 'month').map((g, i) => <GoalRow key={g.id} goal={g} all={book.goals} today={date} first={!i} />)}</> : null}</Section> : null}
-      {r.three.length ? <Section title="The three">{r.three.map((t) => { const g = t.goal && book.goals.find((x) => x.id === t.goal); return <View key={t.id} style={{ flexDirection: 'row', gap: 12, paddingVertical: 10 }}><Check state={t.state} /><View style={{ flex: 1 }}><T kind="task">{t.text}</T>{g ? <T kind="small" soft>{`Part of “${g.text}”`}</T> : null}</View></View>; })}</Section> : null}
+      {r.three.length ? <Section title={PLAN.dayThings}>{r.three.map((t) => { const g = t.goal && book.goals.find((x) => x.id === t.goal); return <View key={t.id} style={{ flexDirection: 'row', gap: 12, paddingVertical: 10 }}><Check state={t.state} /><View style={{ flex: 1 }}><T kind="task">{t.text}</T>{g ? <T kind="small" soft>{`Part of “${g.text}”`}</T> : null}</View></View>; })}</Section> : null}
       {Object.keys(r.marks).length ? <Section title="Marks"><T>{Object.keys(r.marks).map((k) => book.marks.find((m) => m.id === k)?.name).filter(Boolean).join(', ')}</T></Section> : null}
       {r.things.length ? <Section title="Where the effort went"><T>{r.things.map(name).join(', ')}</T></Section> : null}
       {r.people.length ? <Section title="Who was in it"><T>{r.people.map(who).join(', ')}</T></Section> : null}

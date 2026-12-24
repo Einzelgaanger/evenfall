@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, useWindowDimensions, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
-import { addDays, between, changedGoals, dayScore, EVENING, EVENING_WORDS as W, FEELS, firstDay, GOALS_COPY, hours, lastDay, livingGoals, milestones, periodOf, PLAN, progress, pushTask, reachedOn, recordThree, REVIEW, SUPPORT, type Day, type Goal, type Person, type Task } from '@app/core';
+import { addDays, between, changedGoals, dayScore, EVENING, EVENING_WORDS as W, FEELS, firstDay, GOALS_COPY, hours, lastDay, livingGoals, milestones, periodOf, PLAN, PLAN_MAX, progress, pushTask, reachedOn, recordThree, REVIEW, SUPPORT, type Day, type Goal, type Person, type Task } from '@app/core';
 import { FlowShell } from '@/ui/FlowShell';
 import { Button, Check, Chip, Chips, Field, T, tap } from '@/ui/bits';
 import { GoalForm } from '@/ui/GoalForm';
@@ -21,7 +21,7 @@ export default function CloseTheDay() {
   const { date } = useLocalSearchParams<{ date: string }>(), store = useStore(), { book, me, put, now } = store, was = store.day(date), w = Math.min(600, useWindowDimensions().width);
   const key = `draft/day/${date}` as const, [draft] = useState(() => store.local<{ d: Day; next: Next[]; step: number }>(key)); // left halfway? carry on from there
   const [d, setD] = useState<Day>(() => { const start = draft?.d ?? was; const three = [...start.three]; while (three.length < 3) three.push({ id: newId(), text: '', goal: null, state: null }); return { ...start, three }; }), [step, setStep] = useState(draft?.step ?? 0), [shut, setShut] = useState(false);
-  const [next, setNext] = useState<Next[]>(() => { if (draft) return draft.next; const p = store.day(addDays(date, 1)).three; return [0, 1, 2].map((i) => p[i] ?? { id: newId(), text: '', goal: null }); });
+  const [next, setNext] = useState<Next[]>(() => { if (draft?.next?.length) return draft.next; const p = store.day(addDays(date, 1)).three; const rows = p.map((t) => ({ id: t.id, text: t.text, goal: t.goal, ...(t.moves && { moves: t.moves }) })); while (rows.length < 3) rows.push({ id: newId(), text: '', goal: null }); return rows; });
   const [editGoal, setEditGoal] = useState<Goal | null>(null);
   const first = useRef(true);
   useEffect(() => { if (first.current) { first.current = false; return; } if (shut) return; const t = setTimeout(() => put([[key, { d, next, step }]]), 400); return () => clearTimeout(t); }, [d, next, step, shut, key, put]);
@@ -37,13 +37,13 @@ export default function CloseTheDay() {
     const moved = pushTask({ ...d, date, closed: false }, tomorrow, task.id, true);
     if (!moved) return;
     set({ three: moved.today.three });
-    setNext([0, 1, 2].map((i) => moved.tomorrow.three[i] ?? next[i] ?? { id: newId(), text: '', goal: null }));
+    setNext(() => { const rows = moved.tomorrow.three.map((t) => ({ id: t.id, text: t.text, goal: t.goal, ...(t.moves && { moves: t.moves }) })); for (const t of next) if (!rows.some((x) => x.id === t.id) && !t.text.trim()) rows.push(t); while (rows.length < 3) rows.push({ id: newId(), text: '', goal: null }); return rows.slice(0, PLAN_MAX); });
   };
 
   const go = () => {
     if (s.id === 'three') { // anything left unsaid counts as not today, and what moves goes to the bottom of tomorrow
       const three = d.three.filter((t) => t.text.trim()).map((t) => ({ ...t, text: t.text.trim(), state: t.state ?? ('no' as const) })); set({ three });
-      setNext((n) => three.filter((t) => t.state === 'moved' && !n.some((x) => x.text === t.text)).reduce((list, t) => { const i = list.map((x) => !x.text).lastIndexOf(true); return i < 0 ? list : list.map((x, k) => (k === i ? { ...x, text: t.text, goal: t.goal, moves: (t.moves ?? 0) + 1 } : x)); }, n));
+      setNext((n) => three.filter((t) => t.state === 'moved' && !n.some((x) => x.text === t.text)).reduce((list, t) => { const i = list.map((x) => !x.text.trim()).lastIndexOf(true); if (i >= 0) return list.map((x, k) => (k === i ? { ...x, text: t.text, goal: t.goal, moves: (t.moves ?? 0) + 1 } : x)); return list.length < PLAN_MAX ? [...list, { id: t.id, text: t.text, goal: t.goal, moves: (t.moves ?? 0) + 1 }] : list; }, n));
     }
     if (!last) return setStep(at + 1);
     const day: Day = { ...d, closed: true, three: d.three.filter((t) => t.text.trim()).map((t) => ({ ...t, text: t.text.trim() })), line: d.line.trim(), asked: d.asked };
@@ -77,7 +77,7 @@ export default function CloseTheDay() {
           <View style={{ gap: 14 }}><T kind="h2" style={{ fontSize: 24, lineHeight: 29 }}>{W.people}</T><Chips>{book.people.map((p) => { const on = d.people.includes(p.id); return <Chip key={p.id} on={on} onPress={() => set({ people: on ? d.people.filter((x) => x !== p.id) : [...d.people, p.id] })}>{p.name}</Chip>; })}</Chips><AddPerson onAdd={(name) => { const p: Person = { id: newId(), name, want: null }; put([[`person/${p.id}`, p]]); set({ people: [...d.people, p.id] }); }} /></View>
         </View> : null}
         {s.id === 'line' ? <Field multiline value={d.line} onChangeText={(line) => set({ line })} placeholder={s.ph} accessibilityLabel={s.title} /> : null}
-        {s.id === 'tomorrow' ? <View style={{ gap: 20 }}>{next.map((t, i) => { const edit = (x: Partial<Next>) => setNext(next.map((o, k) => (k === i ? { ...o, ...x } : o))); return <View key={t.id} style={{ gap: 9 }}><Field big label={PLAN.labels[i]} value={t.text} onChangeText={(text) => edit({ text })} accessibilityLabel={`Thing ${i + 1} for tomorrow`} />{t.text && upcoming.length ? <Chips>{upcoming.map((g) => <Chip key={g.id} on={t.goal === g.id} onPress={() => edit({ goal: t.goal === g.id ? null : g.id })}>{g.text}</Chip>)}</Chips> : null}</View>; })}</View> : null}
+        {s.id === 'tomorrow' ? <View style={{ gap: 20 }}>{upcoming.length ? <T kind="small" soft>{PLAN.partHelp}</T> : null}{next.map((t, i) => { const edit = (x: Partial<Next>) => setNext(next.map((o, k) => (k === i ? { ...o, ...x } : o))); return <View key={t.id} style={{ gap: 9 }}><Field big label={PLAN.labels[i] ?? PLAN.another} value={t.text} onChangeText={(text) => edit({ text })} accessibilityLabel={`Thing ${i + 1} for tomorrow`} />{t.text && upcoming.length ? <Chips>{upcoming.map((g) => <Chip key={g.id} on={t.goal === g.id} onPress={() => edit({ goal: t.goal === g.id ? null : g.id })}>{g.text}</Chip>)}</Chips> : null}</View>; })}{next.length < PLAN_MAX ? <Button quiet style={{ alignSelf: 'flex-start' }} onPress={() => setNext([...next, { id: newId(), text: '', goal: null }])}>{PLAN.add}</Button> : null}</View> : null}
       </FlowShell>
       {editGoal ? <GoalForm kind={editGoal.kind} period={editGoal.period} goal={editGoal} onClose={() => setEditGoal(null)} /> : null}
     </KeyboardAvoidingView>

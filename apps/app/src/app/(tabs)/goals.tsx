@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { router } from 'expo-router';
-import { addDays, daysBetween, family, firstDay, goalLine, GOALS_COPY, lastDay, missingGoals, periodOf, progress, pushTask, recordThree, changedGoals, type Goal, type Task } from '@app/core';
+import { addDays, daysBetween, family, firstDay, goalLine, GOALS_COPY, lastDay, missingGoals, periodOf, progress, pushTask, recordThree, changedGoals, writePlan, type Goal, type Task } from '@app/core';
 import { Page } from '@/ui/Page';
 import { Button, Section, Segments, T } from '@/ui/bits';
 import { GoalForm } from '@/ui/GoalForm';
@@ -40,8 +40,8 @@ function Col({ kind, today, lit, onLit, onAdd, map }: { kind: Tab; today: string
   const { me, book, day, put } = useStore(), c = useLook(), p = periodOf(kind, today, me), end = lastDay(kind, p), start = firstDay(kind, p), left = daysBetween(today, end), len = daysBetween(start, end) + 1;
   if (kind === 'day') {
     const rec = day(today);
-    const tick = (t: Task) => { if (rec.closed) return; const next = rec.three.map((x): Task => (x.id === t.id ? { ...x, state: t.state === 'done' ? null : 'done' } : x)); put([[`day/${today}`, { ...rec, three: next }], ...changedGoals(book.goals, recordThree(book.goals, rec.three, next, today))]); };
-    const push = (t: Task) => { const moved = pushTask(rec, day(addDays(today, 1)), t.id); if (moved) put([[`day/${today}`, moved.today], [`day/${addDays(today, 1)}`, moved.tomorrow], ...changedGoals(book.goals, recordThree(book.goals, rec.three, moved.today.three, today))]); };
+    const tick = (t: Task) => { if (rec.closed) return; const state = t.state === 'done' ? null : 'done'; const next: Task[] = rec.three.some((x) => x.id === t.id) ? rec.three.map((x): Task => (x.id === t.id ? { ...x, text: t.text, goal: t.goal, state } : x)) : t.text.trim() ? [...rec.three, { id: t.id, text: t.text.trim(), goal: t.goal, state }] : rec.three; put([[`day/${today}`, { ...rec, three: next }], ...changedGoals(book.goals, recordThree(book.goals, rec.three, next, today))]); };
+    const push = (t: Task) => { const here = rec.three.some((x) => x.id === t.id) ? rec : writePlan(rec, [...rec.three, { ...t, state: t.state ?? null }]); const moved = pushTask(here, day(addDays(today, 1)), t.id); if (moved) put([[`day/${today}`, moved.today], [`day/${addDays(today, 1)}`, moved.tomorrow], ...changedGoals(book.goals, recordThree(book.goals, rec.three, moved.today.three, today))]); };
     return <View style={{ borderTopWidth: map ? 2 : 0, borderColor: c.ink, paddingTop: map ? 12 : 0 }}>
       <T kind="h2">{map ? 'Today' : long(today)}</T>
       <T kind="small" soft>{rec.three.length ? `${rec.three.filter((t) => t.state === 'done').length} of ${rec.three.length} done` : 'Nothing planned'}</T>

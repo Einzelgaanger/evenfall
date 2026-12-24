@@ -1,7 +1,10 @@
 // goals.ts
 // How far along a goal is, and whether that's far enough for today.
 import type { DateKey, Day, Goal, GoalCheck, GoalMark, Settings, Task } from "./types";
+
 import { daysBetween, firstDay, lastDay, periodOf, weekday } from "./schedule";
+
+export const PLAN_MAX = 12; // a day can hold more than three things, up to this
 
 export type Pace = "done" | "ahead" | "on pace" | "behind" | "missed" | "dropped" | "open"; // "open" is a tick goal that isn't ticked
 
@@ -101,7 +104,7 @@ export function pushTask(today: Day, tomorrow: Day, id: string, open = false) {
   const moves = (task.moves ?? 0) + 1;
   const three = today.three.map((t) => (t.id === id ? { ...t, state: "moved" as const, moves } : t));
   const already = tomorrow.three.some((t) => t.id === id || t.text === task.text);
-  const room = tomorrow.three.filter((t) => t.text.trim()).length < 3;
+  const room = tomorrow.three.filter((t) => t.text.trim()).length < PLAN_MAX;
   const next = already || !room ? tomorrow.three : [...tomorrow.three, { id: task.id, text: task.text, goal: task.goal, state: null, moves }];
   return { today: { ...today, three }, tomorrow: { ...tomorrow, three: next }, placed: !already && room };
 }
@@ -117,19 +120,19 @@ export function markTask(day: Day, id: string, state: Task["state"]): Day {
   return { ...day, three: day.three.map((t) => (t.id === id ? { ...t, state } : t)) };
 }
 
-// Today's or tomorrow's plan, at most three. A thing already on the day keeps how it stood.
+// Today's or tomorrow's plan. A thing already on the day keeps how it stood.
 export function writePlan(day: Day, three: Task[]): Day {
   const was = new Map(day.three.map((t) => [t.id, t]));
   return {
     ...day,
-    three: three.filter((t) => t.text.trim()).slice(0, 3).map((t) => {
+    three: three.filter((t) => t.text.trim()).slice(0, PLAN_MAX).map((t) => {
       const old = was.get(t.id);
       return { id: t.id, text: t.text.trim(), goal: t.goal, state: old?.state ?? t.state ?? null, ...(t.moves || old?.moves ? { moves: t.moves ?? old?.moves } : {}) };
     }),
   };
 }
 
-// Tomorrow's plan, at most three, written tonight or edited the next day.
+// Tomorrow's plan, written tonight or edited the next day.
 export function writeTomorrow(tomorrow: Day, three: Task[]): Day {
   return writePlan(tomorrow, three.map((t) => ({ ...t, state: t.state ?? null })));
 }

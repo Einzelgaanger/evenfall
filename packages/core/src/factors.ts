@@ -21,6 +21,6 @@ export function factorsFor(book: Book, days: Day[]): Factor[] {
     const cut = Math.round(slept[Math.floor(slept.length / 2)] * 2) / 2;
     add({ id: "sleep", name: `Slept ${String(cut).replace(".5", "½")} hours or more`, on: (d) => (d.sleep === null ? null : d.sleep >= cut) }, 1e6);
   }
-  add({ id: "three", name: "Did all three things", on: (d) => (d.three.length ? d.three.every((t) => t.state === "done") : null) }, 1e5);
+  add({ id: "three", name: "Did everything planned", on: (d) => (d.three.length ? d.three.every((t) => t.state === "done") : null) }, 1e5);
   return out.sort((a, b) => b.weight - a.weight).slice(0, MOST).map((x) => x.f);
 }

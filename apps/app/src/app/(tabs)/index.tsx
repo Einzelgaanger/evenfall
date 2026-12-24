@@ -1,9 +1,9 @@
-// Today. The dial, the week's and month's goals, the three, marks, and what opens next.
+// Today. The dial, the week's and month's goals, the day's things, marks, and what opens next.
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { addDays, between, changedGoals, comingUp, currentDay, dayScore, dueOn, evenings, feelWord, GOALS_COPY, heavySpell, HUB, livingGoals, minutesUntil, missingGoals, opensAt, PLAN, periodOf, pushTask, recordThree, REVIEW, SUPPORT, tonight, WRAP_COPY, type Goal, type Task } from '@app/core';
+import { addDays, between, changedGoals, comingUp, currentDay, dayScore, dueOn, evenings, feelWord, GOALS_COPY, heavySpell, HUB, livingGoals, minutesUntil, missingGoals, opensAt, PLAN, periodOf, pushTask, recordThree, REVIEW, SUPPORT, tonight, WRAP_COPY, writePlan, type Goal, type Task } from '@app/core';
 import { Page } from '@/ui/Page';
 import { Button, Chip, Chips, Section, T } from '@/ui/bits';
 import { Dial, SkyGradient } from '@/ui/Dial';
@@ -32,7 +32,7 @@ export default function Today() {
   const score = dayScore(rec.three);
   const open = (d: string) => router.push({ pathname: '/review/[date]', params: { date: d } });
   const first = me.joined === date && !rec.closed;
-  const [title, sub] = rec.closed ? [`${dayOf(date)} reviewed`, score.planned ? GOALS_COPY.dayScore.replace('{done}', String(score.done)).replace('{planned}', String(score.planned)).replace('{toward}', String(score.toward)) : 'Tomorrow’s three are below.'] : first && !evening ? ['Start with today', 'Your first one is open all day.'] : evening ? ['Your evening is open', `${REVIEW.day.minutes}. Review the goals, then set tomorrow.`] : [`Opens at ${clock(me.opens)}`, `In ${until(minutesUntil(now, opensAt('day', date, me)))}.`];
+  const [title, sub] = rec.closed ? [`${dayOf(date)} reviewed`, score.planned ? GOALS_COPY.dayScore.replace('{done}', String(score.done)).replace('{planned}', String(score.planned)).replace('{toward}', String(score.toward)) : PLAN.below] : first && !evening ? ['Start with today', 'Your first one is open all day.'] : evening ? ['Your evening is open', `${REVIEW.day.minutes}. Review the goals, then set tomorrow.`] : [`Opens at ${clock(me.opens)}`, `In ${until(minutesUntil(now, opensAt('day', date, me)))}.`];
   const ago = memory(date, book.days);
   const waitingKinds = new Set(waiting.map((w) => w.kind));
   const lack = missingGoals(book.goals, date, me).find((kind) => due.includes(kind) && !waitingKinds.has(kind));
@@ -41,11 +41,13 @@ export default function Today() {
 
   const tick = (task: Task) => {
     if (rec.closed) return;
-    const three = rec.three.map((x): Task => (x.id === task.id ? { ...x, state: task.state === 'done' ? null : 'done' } : x));
+    const state = task.state === 'done' ? null : 'done';
+    const three: Task[] = rec.three.some((x) => x.id === task.id) ? rec.three.map((x): Task => (x.id === task.id ? { ...x, text: task.text, goal: task.goal, state } : x)) : task.text.trim() ? [...rec.three, { id: task.id, text: task.text.trim(), goal: task.goal, state }] : rec.three;
     put([[`day/${date}`, { ...rec, three }], ...changedGoals(book.goals, recordThree(book.goals, rec.three, three, date))]);
   };
   const push = (task: Task) => {
-    const moved = pushTask(rec, day(addDays(date, 1)), task.id);
+    const here = rec.three.some((x) => x.id === task.id) ? rec : writePlan(rec, [...rec.three, { ...task, state: task.state ?? null }]);
+    const moved = pushTask(here, day(addDays(date, 1)), task.id);
     if (!moved) return;
     put([[`day/${date}`, moved.today], [`day/${addDays(date, 1)}`, moved.tomorrow], ...changedGoals(book.goals, recordThree(book.goals, rec.three, moved.today.three, date))]);
     setNote(moved.placed ? PLAN.pushed : PLAN.full);

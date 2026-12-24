@@ -130,28 +130,34 @@ export const ACCOUNT = {
 };
 
 export const PLAN = {
-  today: "Today’s three",
-  tomorrow: "Tomorrow’s three",
-  write: "Write tomorrow’s three",
-  writeHelp: "Each one can sit under a goal. Tomorrow you mark them done, or push them on.",
+  today: "Today’s things",
+  tomorrow: "Tomorrow’s things",
+  write: "Write tomorrow’s things",
+  writeHelp: "Each one can sit under a goal. Linking is optional. Tomorrow you mark them done, or push them on.",
   todayHelp: "Change the words if the day changed. Mark done, or send an unfinished one to tomorrow.",
   labels: ["The one that matters", "Another", "And one more, if there’s room"] as const,
+  another: "Another thing",
+  add: "Add another",
   done: "Done",
   push: "Tomorrow",
   pushed: "Pushed to tomorrow.",
-  full: "Tomorrow already has three. This one is marked as moved.",
-  none: "Nothing planned yet. Write tomorrow’s three tonight.",
-  part: "Part of a weekly goal",
+  full: "Tomorrow’s list is full. This one is marked as moved.",
+  none: "Nothing planned yet. Write tomorrow’s things tonight.",
+  part: "Part of a goal",
+  partHelp: "A goal one level up, or nothing bigger. Linking is optional.",
   undo: "Not done",
   edit: "Edit",
   save: "Save",
   swipe: "Swipe right to mark done. Swipe left to take an unfinished one to tomorrow.",
   notToday: "Not today",
+  below: "Tomorrow’s things are below.",
+  dayThings: "The day’s things",
+  doneRate: "Daily things done",
 };
 
 export const GOALS_COPY = {
   title: "Goals",
-  lead: "Year, then quarter, then month, then week. A daily thing can sit under a weekly goal, and the effort climbs the chain.",
+  lead: "Year, then quarter, then month, then week. A daily thing can sit under a weekly goal, and the effort climbs the chain. Linking is optional.",
   year: "Set your goals for {year}",
   quarter: "Set this quarter’s goals",
   month: "Set this month’s goals",
@@ -202,10 +208,10 @@ export const LOOK = {
 
 export const EVENING: Step[] = [
   { id: "goals", title: "Where do your goals stand today?", help: "What you set, next to where it is now. Edit a goal, or log anything that moved." },
-  { id: "three", title: "Did today’s three move those goals?", help: "Edit the words if you need to. Mark done with the button or a swipe right. Swipe left to take an unfinished one to tomorrow." },
+  { id: "three", title: "Did today’s things move those goals?", help: "Edit the words if you need to. Add another if the day needs it. Mark done with the button or a swipe right. Swipe left to take an unfinished one to tomorrow." },
   { id: "marks", title: "Which of these happened today?" },
   { id: "got", title: "Where did the effort go?", help: "Choose up to three. Leave it empty if nothing stood out." },
-  { id: "tomorrow", title: "What are tomorrow’s three things?", help: "Each one can sit under a goal, so the next day has something to review.", ph: "One thing" },
+  { id: "tomorrow", title: "What are tomorrow’s things?", help: "Each one can sit under a goal, so the next day has something to review. Linking is optional.", ph: "One thing" },
   { id: "feel", title: "How did today feel?", help: "Pick the one that fits the whole day. It is kept with the year." },
   { id: "line", title: "What moved today?", help: "One line on the goals, if something did. Skip this if nothing did.", ph: "The run happened. The draft went out.", optional: true },
 ];
