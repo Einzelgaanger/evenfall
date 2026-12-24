@@ -93,8 +93,9 @@ export function threeRate(days: Day[]) {
 }
 
 // Move one of today's three onto tomorrow. Today's copy stays, marked moved. Tomorrow takes it if there is room.
-export function pushTask(today: Day, tomorrow: Day, id: string) {
-  if (today.closed) return null;
+// `open` lets a review carry a thing on even after the day was closed, when someone is changing it.
+export function pushTask(today: Day, tomorrow: Day, id: string, open = false) {
+  if (today.closed && !open) return null;
   const task = today.three.find((t) => t.id === id);
   if (!task || task.state === "done" || task.state === "moved") return null;
   const moves = (task.moves ?? 0) + 1;
@@ -105,9 +106,32 @@ export function pushTask(today: Day, tomorrow: Day, id: string) {
   return { today: { ...today, three }, tomorrow: { ...tomorrow, three: next }, placed: !already && room };
 }
 
+// Rewrite one of a day's three. Empty text takes it off the list.
+export function rewriteTask(day: Day, id: string, text: string, goal: string | null): Day {
+  const next = text.trim();
+  if (!next) return { ...day, three: day.three.filter((t) => t.id !== id) };
+  return { ...day, three: day.three.map((t) => (t.id === id ? { ...t, text: next, goal } : t)) };
+}
+
+export function markTask(day: Day, id: string, state: Task["state"]): Day {
+  return { ...day, three: day.three.map((t) => (t.id === id ? { ...t, state } : t)) };
+}
+
+// Today's or tomorrow's plan, at most three. A thing already on the day keeps how it stood.
+export function writePlan(day: Day, three: Task[]): Day {
+  const was = new Map(day.three.map((t) => [t.id, t]));
+  return {
+    ...day,
+    three: three.filter((t) => t.text.trim()).slice(0, 3).map((t) => {
+      const old = was.get(t.id);
+      return { id: t.id, text: t.text.trim(), goal: t.goal, state: old?.state ?? t.state ?? null, ...(t.moves || old?.moves ? { moves: t.moves ?? old?.moves } : {}) };
+    }),
+  };
+}
+
 // Tomorrow's plan, at most three, written tonight or edited the next day.
 export function writeTomorrow(tomorrow: Day, three: Task[]): Day {
-  return { ...tomorrow, three: three.filter((t) => t.text.trim()).slice(0, 3).map((t) => ({ ...t, state: t.state ?? null })) };
+  return writePlan(tomorrow, three.map((t) => ({ ...t, state: t.state ?? null })));
 }
 
 // The week's goals, then the month's, for the stretch today sits in. Dropped ones are left out.

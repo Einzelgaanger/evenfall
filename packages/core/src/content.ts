@@ -134,6 +134,7 @@ export const PLAN = {
   tomorrow: "Tomorrow’s three",
   write: "Write tomorrow’s three",
   writeHelp: "Each one can sit under a goal. Tomorrow you mark them done, or push them on.",
+  todayHelp: "Change the words if the day changed. Mark done, or send an unfinished one to tomorrow.",
   labels: ["The one that matters", "Another", "And one more, if there’s room"] as const,
   done: "Done",
   push: "Tomorrow",
@@ -142,6 +143,10 @@ export const PLAN = {
   none: "Nothing planned yet. Write tomorrow’s three tonight.",
   part: "Part of a weekly goal",
   undo: "Not done",
+  edit: "Edit",
+  save: "Save",
+  swipe: "Swipe right to mark done. Swipe left to take an unfinished one to tomorrow.",
+  notToday: "Not today",
 };
 
 export const GOALS_COPY = {
@@ -196,8 +201,8 @@ export const LOOK = {
 };
 
 export const EVENING: Step[] = [
-  { id: "goals", title: "Where do your goals stand today?", help: "What you set, next to where it is now. Log anything that moved." },
-  { id: "three", title: "Did today’s three move those goals?", help: "Mark each one. Not today is allowed." },
+  { id: "goals", title: "Where do your goals stand today?", help: "What you set, next to where it is now. Edit a goal, or log anything that moved." },
+  { id: "three", title: "Did today’s three move those goals?", help: "Edit the words if you need to. Mark done with the button or a swipe right. Swipe left to take an unfinished one to tomorrow." },
   { id: "marks", title: "Which of these happened today?" },
   { id: "got", title: "Where did the effort go?", help: "Choose up to three. Leave it empty if nothing stood out." },
   { id: "tomorrow", title: "What are tomorrow’s three things?", help: "Each one can sit under a goal, so the next day has something to review.", ph: "One thing" },

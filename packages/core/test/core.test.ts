@@ -135,10 +135,19 @@ describe("goals", () => {
     expect(again.tomorrow.three).toHaveLength(3);
     expect(c.pushTask(once.today, once.tomorrow, "t1")).toBeNull();
     expect(c.pushTask({ ...today, closed: true }, empty, "t1")).toBeNull();
+    expect(c.pushTask({ ...today, closed: true }, empty, "t1", true)?.today.three[0].state).toBe("moved");
+  });
+  it("rewrites a day's three, and keeps how each one stood", () => {
+    const day = blank("2027-04-06", { closed: false, three: [{ id: "t1", text: "Ring the bank", goal: "w", state: "done" }, { id: "t2", text: "Walk", goal: null, state: null }] });
+    expect(c.rewriteTask(day, "t1", "  Call the bank  ", "m").three[0]).toMatchObject({ text: "Call the bank", goal: "m", state: "done" });
+    expect(c.rewriteTask(day, "t2", "   ", null).three.map((t) => t.id)).toEqual(["t1"]);
+    expect(c.markTask(day, "t2", "moved").three[1].state).toBe("moved");
+    const next = c.writePlan(day, [{ id: "t1", text: "Call the bank", goal: "w", state: null }, { id: "t3", text: "Read", goal: null, state: null }]);
+    expect(next.three).toEqual([{ id: "t1", text: "Call the bank", goal: "w", state: "done" }, { id: "t3", text: "Read", goal: null, state: null }]);
   });
   it("keeps at most three things for tomorrow", () => {
     const next = c.writeTomorrow(blank("2027-04-07", { closed: false }), [{ id: "1", text: "  One  ", goal: null, state: null }, { id: "2", text: "", goal: null, state: null }, { id: "3", text: "Three", goal: "w", state: null }, { id: "4", text: "Four", goal: null, state: null }]);
-    expect(next.three.map((t) => t.text)).toEqual(["  One  ", "Three", "Four"]);
+    expect(next.three.map((t) => t.text)).toEqual(["One", "Three", "Four"]);
   });
   it("lists this week's goals, then this month's, for a daily review", () => {
     const week = g({ id: "w", kind: "week", period: "2027-04-11" });

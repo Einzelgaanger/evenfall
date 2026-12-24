@@ -2,10 +2,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, useWindowDimensions, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
-import { addDays, between, changedGoals, dayScore, EVENING, EVENING_WORDS as W, FEELS, firstDay, GOALS_COPY, hours, lastDay, livingGoals, milestones, periodOf, PLAN, progress, reachedOn, recordThree, REVIEW, SUPPORT, type Day, type Person, type Task } from '@app/core';
+import { addDays, between, changedGoals, dayScore, EVENING, EVENING_WORDS as W, FEELS, firstDay, GOALS_COPY, hours, lastDay, livingGoals, milestones, periodOf, PLAN, progress, pushTask, reachedOn, recordThree, REVIEW, SUPPORT, type Day, type Goal, type Person, type Task } from '@app/core';
 import { FlowShell } from '@/ui/FlowShell';
-import { Button, Check, Chip, Chips, Field, Segments, T, tap } from '@/ui/bits';
+import { Button, Check, Chip, Chips, Field, T, tap } from '@/ui/bits';
+import { GoalForm } from '@/ui/GoalForm';
 import { GoalRow } from '@/ui/GoalRow';
+import { ReviewThree } from '@/ui/Three';
 import { leave } from '@/ui/leave';
 import { Sky } from '@/ui/Sky';
 import { Sun } from '@/ui/Sun';
@@ -18,25 +20,33 @@ type Next = { id: string; text: string; goal: string | null; moves?: number };
 export default function CloseTheDay() {
   const { date } = useLocalSearchParams<{ date: string }>(), store = useStore(), { book, me, put, now } = store, was = store.day(date), w = Math.min(600, useWindowDimensions().width);
   const key = `draft/day/${date}` as const, [draft] = useState(() => store.local<{ d: Day; next: Next[]; step: number }>(key)); // left halfway? carry on from there
-  const [d, setD] = useState<Day>(draft?.d ?? was), [step, setStep] = useState(draft?.step ?? 0), [shut, setShut] = useState(false);
+  const [d, setD] = useState<Day>(() => { const start = draft?.d ?? was; const three = [...start.three]; while (three.length < 3) three.push({ id: newId(), text: '', goal: null, state: null }); return { ...start, three }; }), [step, setStep] = useState(draft?.step ?? 0), [shut, setShut] = useState(false);
   const [next, setNext] = useState<Next[]>(() => { if (draft) return draft.next; const p = store.day(addDays(date, 1)).three; return [0, 1, 2].map((i) => p[i] ?? { id: newId(), text: '', goal: null }); });
+  const [editGoal, setEditGoal] = useState<Goal | null>(null);
   const first = useRef(true);
   useEffect(() => { if (first.current) { first.current = false; return; } if (shut) return; const t = setTimeout(() => put([[key, { d, next, step }]]), 400); return () => clearTimeout(t); }, [d, next, step, shut, key, put]);
   const set = (x: Partial<Day>) => setD((o) => ({ ...o, ...x }));
   const marks = book.marks.filter((m) => m.since <= date && !m.until), things = book.things.filter((t) => t.state !== 'finished' && t.state !== 'stopped');
   const goals = livingGoals(book.goals, date, me), weekGoals = goals.filter((g) => g.kind === 'week'), monthGoals = goals.filter((g) => g.kind === 'month');
   const score = dayScore(d.three);
-  const steps = EVENING.filter((s) => (s.id === 'three' ? was.three.length > 0 : s.id === 'marks' ? marks.length > 0 : true)), at = Math.min(step, steps.length - 1), s = steps[at], last = at === steps.length - 1;
+  const steps = EVENING.filter((s) => (s.id === 'marks' ? marks.length > 0 : true)), at = Math.min(step, steps.length - 1), s = steps[at], last = at === steps.length - 1;
   const nextDate = addDays(date, 1), upcoming = livingGoals(book.goals, nextDate, me).filter((g) => !['done', 'dropped'].includes(progress(g, date).pace));
   const week = periodOf('week', date, me);
+  const carry = (task: Task) => {
+    const tomorrow: Day = { ...store.day(nextDate), date: nextDate, three: next.filter((t) => t.text.trim()).map((t) => ({ id: t.id, text: t.text, goal: t.goal, state: null, ...(t.moves && { moves: t.moves }) })) };
+    const moved = pushTask({ ...d, date, closed: false }, tomorrow, task.id, true);
+    if (!moved) return;
+    set({ three: moved.today.three });
+    setNext([0, 1, 2].map((i) => moved.tomorrow.three[i] ?? next[i] ?? { id: newId(), text: '', goal: null }));
+  };
 
   const go = () => {
     if (s.id === 'three') { // anything left unsaid counts as not today, and what moves goes to the bottom of tomorrow
-      const three = d.three.map((t) => ({ ...t, state: t.state ?? ('no' as const) })); set({ three });
+      const three = d.three.filter((t) => t.text.trim()).map((t) => ({ ...t, text: t.text.trim(), state: t.state ?? ('no' as const) })); set({ three });
       setNext((n) => three.filter((t) => t.state === 'moved' && !n.some((x) => x.text === t.text)).reduce((list, t) => { const i = list.map((x) => !x.text).lastIndexOf(true); return i < 0 ? list : list.map((x, k) => (k === i ? { ...x, text: t.text, goal: t.goal, moves: (t.moves ?? 0) + 1 } : x)); }, n));
     }
     if (!last) return setStep(at + 1);
-    const day: Day = { ...d, closed: true, line: d.line.trim(), asked: d.asked };
+    const day: Day = { ...d, closed: true, three: d.three.filter((t) => t.text.trim()).map((t) => ({ ...t, text: t.text.trim() })), line: d.line.trim(), asked: d.asked };
     const plan: Task[] = next.filter((t) => t.text.trim()).map((t) => ({ id: t.id, text: t.text.trim(), goal: t.goal, state: null, ...(t.moves && { moves: t.moves }) }));
     put([[`day/${date}`, day], [`day/${addDays(date, 1)}`, { ...store.day(addDays(date, 1)), three: plan }], ...changedGoals(book.goals, recordThree(book.goals, was.three, day.three, date)), [key, null]]);
     setShut(true); void allowReminders();
@@ -48,8 +58,8 @@ export default function CloseTheDay() {
       <FlowShell key={s.id} step={at} of={steps.length} title={s.id === 'feel' && me.hideFeel ? W.sleep : s.title} help={s.id === 'feel' && me.hideFeel ? undefined : s.help} back={at ? 'Back' : 'Close'} onBack={() => (at ? setStep(at - 1) : leave())} next={last ? REVIEW.day.verb : 'Next'} onNext={go} ready={s.id !== 'feel' || d.feel !== null || !!me.hideFeel}>
         {s.id === 'goals' ? <View style={{ gap: 8 }}>
           {goals.length ? <>
-            {weekGoals.length ? <View><T kind="small" soft>{GOALS_COPY.thisWeek}</T>{weekGoals.map((g, i) => <GoalRow key={g.id} goal={g} all={book.goals} today={date} first={!i} acts />)}</View> : null}
-            {monthGoals.length ? <View><T kind="small" soft>{GOALS_COPY.thisMonth}</T>{monthGoals.map((g, i) => <GoalRow key={g.id} goal={g} all={book.goals} today={date} first={!i} acts />)}</View> : null}
+            {weekGoals.length ? <View><T kind="small" soft>{GOALS_COPY.thisWeek}</T>{weekGoals.map((g, i) => <View key={g.id}><GoalRow goal={g} all={book.goals} today={date} first={!i} acts /><Button quiet style={{ alignSelf: 'flex-start' }} onPress={() => setEditGoal(g)}>{GOALS_COPY.edit}</Button></View>)}</View> : null}
+            {monthGoals.length ? <View><T kind="small" soft>{GOALS_COPY.thisMonth}</T>{monthGoals.map((g, i) => <View key={g.id}><GoalRow goal={g} all={book.goals} today={date} first={!i} acts /><Button quiet style={{ alignSelf: 'flex-start' }} onPress={() => setEditGoal(g)}>{GOALS_COPY.edit}</Button></View>)}</View> : null}
           </> : <View style={{ gap: 14 }}><T soft>{GOALS_COPY.noneToday}</T><Button quiet style={{ alignSelf: 'flex-start' }} onPress={() => router.push('/goals')}>{GOALS_COPY.addGoal}</Button></View>}
         </View> : null}
         {s.id === 'feel' ? <View style={{ gap: 30 }}>
@@ -59,7 +69,7 @@ export default function CloseTheDay() {
         </View> : null}
         {s.id === 'three' ? <View style={{ gap: 24 }}>
           <T soft>{score.planned ? GOALS_COPY.dayScore.replace('{done}', String(score.done)).replace('{planned}', String(score.planned)).replace('{toward}', String(score.toward)) : GOALS_COPY.dayScoreNone}</T>
-          {d.three.map((t) => <View key={t.id} style={{ gap: 10 }}><T kind="goal">{t.text}</T><Segments label={t.text} options={Object.entries(W.states) as [NonNullable<Task['state']>, string][]} value={t.state} onChange={(v) => set({ three: d.three.map((x) => (x.id === t.id ? { ...x, state: v } : x)) })} /></View>)}
+          <ReviewThree three={d.three} goals={goals.map((g) => ({ id: g.id, text: g.text }))} onChange={(three) => set({ three })} onPush={carry} />
         </View> : null}
         {s.id === 'marks' ? <View>{marks.map((m) => { const on = !!d.marks[m.id], n = between(book.days, addDays(week, -6), date).filter((x) => x.date !== date && x.marks[m.id]).length + (on ? 1 : 0); return <Pressable key={m.id} accessibilityRole="checkbox" aria-checked={on} onPress={() => { tap(); const { [m.id]: _, ...rest } = d.marks; set({ marks: on ? rest : { ...d.marks, [m.id]: 1 } }); }} style={{ flexDirection: 'row', gap: 12, alignItems: 'center', paddingVertical: 14 }}><Check state={on ? 'done' : null} size={30} /><T style={{ flex: 1, fontSize: 18 }}>{m.name}</T><T kind="small" soft>{`${n} of ${m.perWeek} this week`}</T></Pressable>; })}</View> : null}
         {s.id === 'got' ? <View style={{ gap: 30 }}>
@@ -69,6 +79,7 @@ export default function CloseTheDay() {
         {s.id === 'line' ? <Field multiline value={d.line} onChangeText={(line) => set({ line })} placeholder={s.ph} accessibilityLabel={s.title} /> : null}
         {s.id === 'tomorrow' ? <View style={{ gap: 20 }}>{next.map((t, i) => { const edit = (x: Partial<Next>) => setNext(next.map((o, k) => (k === i ? { ...o, ...x } : o))); return <View key={t.id} style={{ gap: 9 }}><Field big label={PLAN.labels[i]} value={t.text} onChangeText={(text) => edit({ text })} accessibilityLabel={`Thing ${i + 1} for tomorrow`} />{t.text && upcoming.length ? <Chips>{upcoming.map((g) => <Chip key={g.id} on={t.goal === g.id} onPress={() => edit({ goal: t.goal === g.id ? null : g.id })}>{g.text}</Chip>)}</Chips> : null}</View>; })}</View> : null}
       </FlowShell>
+      {editGoal ? <GoalForm kind={editGoal.kind} period={editGoal.period} goal={editGoal} onClose={() => setEditGoal(null)} /> : null}
     </KeyboardAvoidingView>
   );
 }
