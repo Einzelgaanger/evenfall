@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, useWindowDimensions, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
-import { addDays, AREAS, comingUp, digest, digestOf, factorsFor, FATES, feelWord, FIELDS, firstDay, folds, gathered, hours, lastDay, milestones, minutesUntil, MONTH, NEXT, nextPeriod, opensAt, PATTERN, patterns, percent, periodOf, progress, QUARTER, reachedOn, REVIEW, signed, stateOf, SUPPORT, tonight, WEEK, WRAP_COPY, yearly, type Areas, type Forecast, type Goal, type Kind, type Month as MonthRec, type Quarter, type Step, type Thing, type Week } from '@app/core';
+import { addDays, AREAS, CHECK, checksFor, comingUp, digest, digestOf, factorsFor, FATES, feelWord, FIELDS, firstDay, folds, gathered, GOALS_COPY, goalLine, hours, lastDay, milestones, minutesUntil, MONTH, NEXT, nextPeriod, opensAt, PATTERN, patterns, percent, periodOf, progress, QUARTER, reachedOn, REVIEW, signed, stateOf, SUPPORT, tonight, WEEK, WRAP_COPY, yearly, type Areas, type Forecast, type Goal, type GoalMark, type Kind, type Month as MonthRec, type Quarter, type Step, type Thing, type Week } from '@app/core';
 import { FlowShell } from '@/ui/FlowShell';
 import { Button, Chip, Chips, Field, Segments, T, tap } from '@/ui/bits';
 import { leave } from '@/ui/leave';
@@ -51,14 +51,16 @@ export default function LongReview() {
   const running = book.things.filter((t) => t.state === 'running' || t.state === 'stalled' || t.state === 'idea');
   const base: Step[] = (k === 'week' ? WEEK : k === 'month' ? MONTH : QUARTER).filter((s) => {
     if (s.id === 'star') return stars.length > 0;
-    if (s.id === 'goals') return goals.length > 0;
     if (s.id === 'matters') return !book.months.length || d.rematter;
     if (s.id === 'numbers') return numbers.length > 0;
     if (s.id === 'forecasts') return due.length > 0;
     if (s.id === 'things') return running.length > 0;
     return true;
   });
-  const steps = [...base, ...folded.map((f) => NEXT[f.kind])];
+  const lastBase = base[base.length - 1];
+  const beforeNext = lastBase?.id === 'next' ? base.slice(0, -1) : base;
+  const nextStep = lastBase?.id === 'next' ? lastBase : null;
+  const steps = [...beforeNext, ...folded.map((f) => CHECK[f.kind]), ...(nextStep ? [nextStep] : []), ...folded.map((f) => NEXT[f.kind])];
   const s = steps[Math.min(step, steps.length - 1)], last = step === steps.length - 1;
   const weekEnd = folded.find((x) => x.kind === 'week')?.period ?? (k === 'week' ? period : null);
   const fill = (t: string) => t.replace('{month}', monthName(monthPeriod)).replace('{end}', weekEnd ? dayOf(addDays(weekEnd, 7)) : '').replace('{next}', monthName(nextPeriod('month', monthPeriod, me)));
@@ -77,12 +79,16 @@ export default function LongReview() {
     };
     d.next.forEach((g) => { const x = make(g, k, np); if (x) rows.push([`goal/${x.id}`, x]); });
     folded.forEach((f) => (f.kind === 'week' ? d.nextweek : d.nextmonth).forEach((g) => { const x = make(g, f.kind, nextPeriod(f.kind, f.period, me)); if (x) rows.push([`goal/${x.id}`, x]); }));
-    goals.filter((g) => d.marked[g.id] === 'carry').forEach((g) => { const id = newId(); rows.push([`goal/${id}`, { ...g, id, period: np, log: g.measure.type === 'number' ? g.log.slice(-1) : [], parent: g.parent }]); });
-    goals.filter((g) => d.marked[g.id] === 'done').forEach((g) => rows.push([`goal/${g.id}`, { ...g, log: [...g.log, { date: today, value: g.measure.type === 'number' ? (g.measure.target) : g.measure.type === 'times' ? Math.max(0, g.measure.target - progress(g, today).value) : 1 }] }]));
-    goals.filter((g) => d.marked[g.id] === 'let').forEach((g) => rows.push([`goal/${g.id}`, { ...g, dropped: true }]));
-    if (k === 'week') rows.push([`week/${period}`, { period, on: today, star: d.star, see: d.see.trim(), block: d.block.trim(), then: d.then.trim(), gave: d.gave.trim(), took: d.took.trim() } satisfies Week]);
+    const closing = [...goals, ...folded.flatMap((f) => book.goals.filter((g) => g.kind === f.kind && g.period === f.period))];
+    closing.filter((g) => d.marked[g.id] === 'carry').forEach((g) => { const id = newId(); rows.push([`goal/${id}`, { ...g, id, period: nextPeriod(g.kind, g.period, me), log: g.measure.type === 'number' ? g.log.slice(-1) : [], parent: g.parent }]); });
+    closing.filter((g) => d.marked[g.id] === 'done').forEach((g) => rows.push([`goal/${g.id}`, { ...g, log: [...g.log, { date: today, value: g.measure.type === 'number' ? (g.measure.target) : g.measure.type === 'times' ? Math.max(0, g.measure.target - progress(g, today).value) : 1 }] }]));
+    closing.filter((g) => d.marked[g.id] === 'let').forEach((g) => rows.push([`goal/${g.id}`, { ...g, dropped: true }]));
+    const marked = d.marked as Record<string, GoalMark>;
+    const checksOf = (kind: Goal['kind'], per: string) => checksFor(book.goals.filter((g) => g.kind === kind && g.period === per), book.goals, book.days, today, marked);
+    if (k === 'week') rows.push([`week/${period}`, { period, on: today, star: d.star, see: d.see.trim(), block: d.block.trim(), then: d.then.trim(), gave: d.gave.trim(), took: d.took.trim(), checks: checksOf('week', period) } satisfies Week]);
+    folded.filter((f) => f.kind === 'week').forEach((f) => rows.push([`week/${f.period}`, { period: f.period, on: today, star: book.weeks.find((w) => w.period === f.period)?.star ?? d.star, see: book.weeks.find((w) => w.period === f.period)?.see ?? '', block: '', then: '', gave: '', took: '', checks: checksOf('week', f.period) } satisfies Week]));
     if (k === 'month' || k === 'quarter') {
-      rows.push([`month/${monthPeriod}`, { period: monthPeriod, on: today, star: d.star, name: d.name.trim(), areas: d.areas, keep: d.keep.trim(), stop: d.stop.trim(), start: d.start.trim() } satisfies MonthRec]);
+      rows.push([`month/${monthPeriod}`, { period: monthPeriod, on: today, star: d.star, name: d.name.trim(), areas: d.areas, keep: d.keep.trim(), stop: d.stop.trim(), start: d.start.trim(), checks: checksOf('month', monthPeriod) } satisfies MonthRec]);
       Object.entries(d.numbers).forEach(([id, v]) => {
         if (v === '') return;
         const g = book.goals.find((x) => x.id === id), watch = book.watches.find((x) => x.id === id);
@@ -91,7 +97,7 @@ export default function LongReview() {
       });
     }
     if (k === 'quarter') {
-      rows.push([`quarter/${period}`, { period, on: today, replay: d.replay, moved: d.moved.trim(), instead: d.instead.trim(), drop: d.drop.trim() } satisfies Quarter]);
+      rows.push([`quarter/${period}`, { period, on: today, replay: d.replay, moved: d.moved.trim(), instead: d.instead.trim(), drop: d.drop.trim(), checks: checksOf('quarter', period) } satisfies Quarter]);
       due.forEach((f) => {
         const call = d.calls[f.id];
         if (call === 'yes' || call === 'no') rows.push([`forecast/${f.id}`, { ...f, outcome: call } satisfies Forecast]);
@@ -114,7 +120,9 @@ export default function LongReview() {
     <FlowShell step={step} of={steps.length} title={fill(s.title)} help={s.help ? fill(s.help) : undefined} back={step ? 'Back' : 'Close'} onBack={() => (step ? setStep(step - 1) : leave())} next={last ? REVIEW[k].verb : 'Next'} onNext={go} later={leave}>
       {s.id === 'look' ? <Look kind={k} period={period} width={w - 40} today={today} /> : null}
       {s.id === 'star' ? <View accessibilityRole="radiogroup">{stars.map((day) => <Pressable key={day.date} accessibilityRole="radio" aria-checked={d.star === day.date} onPress={() => { tap(); set({ star: day.date }); }} style={{ flexDirection: 'row', gap: 12, paddingVertical: 12 }}>{me.hideFeel ? null : <Sun feel={day.feel} size={42} />}<View style={{ flex: 1 }}><T kind="line">{day.line}</T><T kind="small" soft>{long(day.date)}</T></View></Pressable>)}</View> : null}
-      {s.id === 'goals' ? <View>{goals.map((g) => { const p = progress(g, today); return <View key={g.id} style={{ paddingVertical: 10 }}><T kind="goal">{g.text}</T><T kind="small" soft>{p.pace === 'done' ? 'Done' : p.pace === 'dropped' ? 'Let go' : `${p.value} so far`}</T>{['done', 'dropped'].includes(p.pace) ? null : <Chips style={{ marginTop: 8 }}><Chip on={d.marked[g.id] === 'done'} onPress={() => set({ marked: { ...d.marked, [g.id]: d.marked[g.id] === 'done' ? null : 'done' } })}>It’s done</Chip><Chip on={d.marked[g.id] === 'carry'} onPress={() => set({ marked: { ...d.marked, [g.id]: d.marked[g.id] === 'carry' ? null : 'carry' } })}>Carry it on</Chip><Chip on={d.marked[g.id] === 'let'} onPress={() => set({ marked: { ...d.marked, [g.id]: d.marked[g.id] === 'let' ? null : 'let' } })}>Let it go</Chip></Chips>}</View>; })}</View> : null}
+      {s.id === 'goals' ? <GoalCheckList goals={goals} today={today} kind={k} marked={d.marked} onMark={(id, mark) => set({ marked: { ...d.marked, [id]: mark } })} /> : null}
+      {s.id === 'goals-month' ? <GoalCheckList goals={book.goals.filter((g) => g.kind === 'month' && g.period === (folded.find((x) => x.kind === 'month')?.period ?? monthPeriod))} today={today} kind="month" marked={d.marked} onMark={(id, mark) => set({ marked: { ...d.marked, [id]: mark } })} /> : null}
+      {s.id === 'goals-week' ? <GoalCheckList goals={book.goals.filter((g) => g.kind === 'week' && g.period === (folded.find((x) => x.kind === 'week')?.period ?? period))} today={today} kind="week" marked={d.marked} onMark={(id, mark) => set({ marked: { ...d.marked, [id]: mark } })} /> : null}
       {s.id === 'see' ? <See period={period} value={d.see} onChange={(see) => set({ see })} /> : null}
       {s.id === 'block' ? <View style={{ gap: 16 }}><T kind="strong">{FIELDS.week.block[0]}</T><Field multiline value={d.block} onChangeText={(block) => set({ block })} placeholder={FIELDS.week.block[1]} /><T kind="strong">{FIELDS.week.then[0]}</T><Field multiline value={d.then} onChangeText={(then) => set({ then })} placeholder={FIELDS.week.then[1]} /></View> : null}
       {s.id === 'energy' ? <View style={{ gap: 16 }}><T kind="strong">{FIELDS.week.gave[0]}</T><Field multiline value={d.gave} onChangeText={(gave) => set({ gave })} placeholder={FIELDS.week.gave[1]} /><T kind="strong">{FIELDS.week.took[0]}</T><Field multiline value={d.took} onChangeText={(took) => set({ took })} placeholder={FIELDS.week.took[1]} /></View> : null}
@@ -136,6 +144,23 @@ export default function LongReview() {
   );
 }
 
+function GoalCheckList({ goals, today, kind, marked, onMark }: { goals: Goal[]; today: string; kind: Goal['kind']; marked: Record<string, 'carry' | 'done' | 'let' | null>; onMark: (id: string, mark: 'carry' | 'done' | 'let' | null) => void }) {
+  const { book } = useStore();
+  if (!goals.length) return <T soft>{GOALS_COPY.noneSet.replace('{kind}', kind)}</T>;
+  return <View>{goals.map((g) => {
+    const p = progress(g, today), fed = checksFor([g], book.goals, book.days, today, {})[0];
+    return <View key={g.id} style={{ paddingVertical: 12 }}>
+      <T kind="goal">{g.text}</T>
+      <T kind="small" soft>{goalLine(g, today)}</T>
+      <T kind="small" soft>{fed.chosen ? GOALS_COPY.effort.replace('{done}', String(fed.done)).replace('{n}', String(fed.chosen)) : GOALS_COPY.noneEffort}</T>
+      {['done', 'dropped'].includes(p.pace) ? null : <Chips style={{ marginTop: 8 }}>
+        <Chip on={marked[g.id] === 'done'} onPress={() => onMark(g.id, marked[g.id] === 'done' ? null : 'done')}>{GOALS_COPY.markDone}</Chip>
+        <Chip on={marked[g.id] === 'carry'} onPress={() => onMark(g.id, marked[g.id] === 'carry' ? null : 'carry')}>{GOALS_COPY.markCarry}</Chip>
+        <Chip on={marked[g.id] === 'let'} onPress={() => onMark(g.id, marked[g.id] === 'let' ? null : 'let')}>{GOALS_COPY.markLet}</Chip>
+      </Chips>}
+    </View>;
+  })}</View>;
+}
 function Look({ kind, period, width, today }: { kind: Exclude<Kind, 'day'>; period: string; width: number; today: string }) {
   const { book, me } = useStore(), { now, prev } = digestOf(book, kind, period, today), was = (x: string) => `Last ${kind}: ${x}`;
   const rated = book.days.filter((x) => x.closed && x.feel !== null), found = kind === 'month' && !me.hideFeel && rated.length >= PATTERN.evenings ? patterns(rated, factorsFor(book, rated)).slice(0, 2) : [];

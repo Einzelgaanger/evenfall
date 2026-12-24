@@ -44,7 +44,7 @@ export default function You() {
         <T soft style={{ marginTop: 8 }}>What the app knows to ask about, and when.</T>
       </View>
       <Section title={ACCOUNT.account}>
-        {session ? <><T>{ACCOUNT.signedIn.replace('{email}', session.email)}</T><Field label={ACCOUNT.newPassword} value={nextPass} onChangeText={setNextPass} secureTextEntry autoCapitalize="none" autoComplete="new-password" accessibilityLabel={ACCOUNT.newPassword} style={{ marginTop: 12 }} /><Button quiet style={{ alignSelf: 'flex-start', marginTop: 12 }} disabled={nextPass.length < 8} onPress={() => { void changePassword(session, nextPass).then((r) => { setPassNote(r.ok ? ACCOUNT.passwordSaved : r.data.error === 'weak' ? ACCOUNT.weak : ACCOUNT.tryAgain); if (r.ok) setNextPass(''); }); }}>{ACCOUNT.changePassword}</Button>{passNote ? <T kind="small" soft style={{ marginTop: 8 }}>{passNote}</T> : null}<Button quiet style={{ alignSelf: 'flex-start', marginTop: 12 }} onPress={() => { void saveSession(null).then(() => { setSession(null); setLooks([]); setLink(''); }); }}>{ACCOUNT.signOut}</Button></> : <><T kind="small" soft>{ACCOUNT.keepHelp}</T><Button quiet style={{ alignSelf: 'flex-start', marginTop: 12 }} onPress={() => router.push('/sign-in')}>{ACCOUNT.signIn}</Button></>}
+        {session ? <><T>{ACCOUNT.signedIn.replace('{email}', session.email)}</T><Field label={ACCOUNT.newPassword} value={nextPass} onChangeText={setNextPass} secureTextEntry autoCapitalize="none" autoComplete="new-password" accessibilityLabel={ACCOUNT.newPassword} style={{ marginTop: 12 }} /><Button quiet style={{ alignSelf: 'flex-start', marginTop: 12 }} disabled={nextPass.length < 8} onPress={() => { void changePassword(session, nextPass).then((r) => { setPassNote(r.ok ? ACCOUNT.passwordSaved : r.data.error === 'weak' ? ACCOUNT.weak : ACCOUNT.tryAgain); if (r.ok) setNextPass(''); }); }}>{ACCOUNT.changePassword}</Button>{passNote ? <T kind="small" soft style={{ marginTop: 8 }}>{passNote}</T> : null}<Button quiet style={{ alignSelf: 'flex-start', marginTop: 12 }} onPress={() => { void saveSession(null).then(() => { setSession(null); setLooks([]); setLink(''); router.replace('/sign-in'); }); }}>{ACCOUNT.signOut}</Button></> : <><T kind="small" soft>{ACCOUNT.keepHelp}</T><Button quiet style={{ alignSelf: 'flex-start', marginTop: 12 }} onPress={() => router.push('/sign-in')}>{ACCOUNT.signIn}</Button></>}
       </Section>
       <Section title={LOOK.title}>
         <T kind="small" soft>{session ? LOOK.lead : LOOK.needSign}</T>
@@ -90,7 +90,7 @@ export default function You() {
         {gone ? <T>It’s gone.</T> : <>
           <T kind="small" soft>This deletes every evening, every review and your account. It can’t be undone. Type delete.</T>
           <Field label="Type delete" value={word} onChangeText={setWord} placeholder="delete" accessibilityLabel="Type delete" style={{ marginTop: 10 }} />
-          <Button quiet style={{ alignSelf: 'flex-start', marginTop: 10 }} disabled={word.trim().toLowerCase() !== 'delete'} onPress={() => { void startOver().then(() => setGone(true)); }}>Delete everything</Button>
+          <Button quiet style={{ alignSelf: 'flex-start', marginTop: 10 }} disabled={word.trim().toLowerCase() !== 'delete'} onPress={() => { void startOver().then(() => { setGone(true); router.replace('/sign-in'); }); }}>Delete everything</Button>
         </>}
       </Section>
       <Section title="Need to talk to someone?"><Button quiet onPress={() => router.push('/support')}>{SUPPORT.link}</Button></Section>

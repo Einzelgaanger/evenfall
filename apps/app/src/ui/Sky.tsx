@@ -3,7 +3,7 @@
 import { useMemo, useState } from 'react';
 import { View, type GestureResponderEvent } from 'react-native';
 import Svg, { Circle, Path, Text as SvgText } from 'react-native-svg';
-import { addDays, feelWord, lastDay, daysBetween, raysFor, sky, TONES, type Day, type DateKey } from '@app/core';
+import { addDays, lastDay, daysBetween, raysFor, sky, TONES, type Day, type DateKey } from '@app/core';
 import { T } from './bits';
 import { SANS, useLook } from './theme';
 import { long, MONTHS, WEEKDAYS } from './words';
@@ -36,7 +36,7 @@ export function Sky({ days, from, to, today, width, big, under, readable = true 
         </Svg>
         {big ? <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, bottom: 14 }}><T center kind="num" style={{ fontSize: 44, lineHeight: 46 }}>{big}</T><T center kind="small">{under ?? ''}</T></View> : null}
       </View>
-      {readable ? <View style={{ minHeight: 66, paddingHorizontal: 20, paddingTop: 6 }}><T center kind="small">{date ? `${long(date)}. ${date > today ? 'Not yet.' : day ? `${feelWord(day.feel ?? 0)}. ${day.line}` : 'Not closed.'}` : 'Touch the sky to read a day.'}</T></View> : null}
+      {readable ? <View style={{ minHeight: 66, paddingHorizontal: 20, paddingTop: 6 }}><T center kind="small">{date ? `${long(date)}. ${date > today ? 'Not yet.' : day ? `${day.three.length ? `${day.three.filter((t) => t.state === 'done').length} of ${day.three.length} done` : 'Reviewed'}${day.line ? `. ${day.line}` : ''}` : 'Not reviewed.'}` : 'Touch the sky to read a day.'}</T></View> : null}
     </View>
   );
 }

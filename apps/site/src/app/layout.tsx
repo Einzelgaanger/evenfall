@@ -9,7 +9,8 @@ export const metadata: Metadata = {
   description: APP.line,
   applicationName: APP.name,
   appleWebApp: { capable: true, title: APP.name, statusBarStyle: "black-translucent" },
-  icons: { apple: "/icon-192.png" },
+  icons: { icon: [{ url: "/icon-192.png", sizes: "192x192" }, { url: "/icon-512.png", sizes: "512x512" }], apple: "/icon-192.png" },
+  openGraph: { title: APP.name, description: APP.line, type: "website" },
 };
 export const viewport: Viewport = { themeColor: "#0d3236", width: "device-width", initialScale: 1, viewportFit: "cover" };
 export default function Root({ children }: { children: React.ReactNode }) {

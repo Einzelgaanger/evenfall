@@ -7,8 +7,8 @@ main { min-height: 100dvh; display: grid; align-content: center; gap: 20px; padd
 a { color: var(--ink); text-underline-offset: 3px; }
 a:focus-visible, a.btn:focus-visible { outline: 2.5px solid var(--accent); outline-offset: 3px; }
 p { margin: 0; max-width: 60ch; color: var(--soft); }
-.brand { font: 500 21px/1.2 var(--serif); color: var(--ink); }
-.arc { width: 150px; height: 62px; }
+.brand { font: 500 28px/1.2 var(--serif); color: var(--ink); letter-spacing: -0.02em; }
+.arc { width: 180px; height: 74px; }
 a.btn { justify-self: start; min-height: 48px; display: inline-flex; align-items: center; background: var(--accent); color: #2a0d03; font-weight: 600; padding: 12px 24px; border-radius: 999px; text-decoration: none; }
 p a.btn { margin-top: 4px; }
 a.btn:hover { filter: brightness(1.07); }

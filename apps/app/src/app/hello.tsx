@@ -22,7 +22,7 @@ export default function Hello() {
     setTimeout(() => router.push({ pathname: '/review/[date]', params: { date: today } }), 60); // once the tabs exist, open the first day over them
   };
   const S = [
-    { t: APP.name, h: `${APP.line} Three minutes in the evening, ten at the end of the week, and it all adds up to a picture of your year. ${HELLO.startHelp}`, b: <Field label={HELLO.name} value={name} onChangeText={setName} accessibilityLabel={HELLO.name} autoComplete="given-name" /> },
+    { t: APP.name, h: `${APP.line} Each evening you review today against the goals you set. That adds up to a picture of your year. ${HELLO.startHelp}`, b: <Field label={HELLO.name} value={name} onChangeText={setName} accessibilityLabel={HELLO.name} autoComplete="given-name" /> },
     { t: HELLO.evening, h: HELLO.eveningHelp, b: <Chips>{TIMES.map((m) => <Chip key={m} on={at === m} onPress={() => setAt(m)}>{clock(m)}</Chip>)}</Chips> },
     { t: HELLO.things, h: HELLO.thingsHelp, b: <View style={{ gap: 14 }}>{things.map((x, i) => <Field key={i} label={HELLO.thingLabels[i]} placeholder={HELLO.thingPh[i]} value={x} onChangeText={(v) => setThings(swap(things, i, v))} accessibilityLabel={HELLO.thingLabels[i]} />)}</View> },
     { t: HELLO.marks, h: HELLO.marksHelp, b: <View style={{ gap: 14 }}>{marks.map((x, i) => <Field key={i} label={HELLO.markLabels[i]} placeholder={HELLO.markPh[i]} value={x} onChangeText={(v) => setMarks(swap(marks, i, v))} accessibilityLabel={HELLO.markLabels[i]} />)}</View> },
@@ -32,7 +32,7 @@ export default function Hello() {
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <FlowShell step={step} of={5} title={S.t} help={S.h} onBack={step ? () => setStep(step - 1) : undefined} back="Back" next={step === 4 ? 'Start with tonight' : 'Next'} onNext={step === 4 ? finish : () => setStep(step + 1)} other={step === 0 ? { label: HELLO.look, onPress: lookAround } : undefined}>
         {S.b}
-        {step === 0 ? <View style={{ marginTop: 22 }}><Chips><Chip onPress={() => router.push('/sign-in')}>{HELLO.signIn}</Chip><Chip onPress={() => void openYearIfSignedIn(() => router.push({ pathname: '/sign-in', params: { next: 'year' } }))}>{HELLO.year}</Chip></Chips></View> : null}
+        {step === 0 ? <View style={{ marginTop: 22 }}><Chips><Chip onPress={() => void openYearIfSignedIn(() => router.push({ pathname: '/sign-in', params: { next: 'year' } }))}>{HELLO.year}</Chip></Chips></View> : null}
       </FlowShell>
     </KeyboardAvoidingView>
   );

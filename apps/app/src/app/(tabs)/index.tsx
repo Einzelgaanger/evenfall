@@ -1,11 +1,11 @@
-// Today. The dial, the three, marks, the jot box, and what opens next.
+// Today. The dial, the week's and month's goals, the three, marks, and what opens next.
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { addDays, between, changedGoals, comingUp, currentDay, evenings, feelWord, GOALS_COPY, heavySpell, HUB, minutesUntil, missingGoals, opensAt, PLAN, periodOf, pushTask, recordThree, REVIEW, SUPPORT, tonight, WRAP_COPY, type Task } from '@app/core';
+import { addDays, between, changedGoals, comingUp, currentDay, dayScore, dueOn, evenings, feelWord, GOALS_COPY, heavySpell, HUB, livingGoals, minutesUntil, missingGoals, opensAt, PLAN, periodOf, pushTask, recordThree, REVIEW, SUPPORT, tonight, WRAP_COPY, type Goal, type Task } from '@app/core';
 import { Page } from '@/ui/Page';
-import { Button, Chip, Chips, Field, Section, T } from '@/ui/bits';
+import { Button, Chip, Chips, Section, T } from '@/ui/bits';
 import { Dial, SkyGradient } from '@/ui/Dial';
 import { GoalRow } from '@/ui/GoalRow';
 import { PlanTomorrow, ThreeList } from '@/ui/Three';
@@ -23,14 +23,21 @@ export default function Today() {
   const evening = isEvening(now, me), date = dayNow(now), rec = day(date), week = periodOf('week', date, me), e = evenings(book.days, date, me.weekEnds);
   const owed = currentDay(now, me), yesterday = !evening && !done('day', owed) && owed !== date;
   const goals = book.goals.filter((g) => g.kind === 'week' && g.period === week);
+  const monthGoals = book.goals.filter((g) => g.kind === 'month' && g.period === periodOf('month', date, me) && !g.dropped);
+  const live = livingGoals(book.goals, date, me);
+  const due = dueOn(date, me);
   const marks = book.marks.filter((m) => m.since <= date && !m.until), next = comingUp(now, me).filter((u) => u.kind !== 'day').slice(0, 2);
   const t = tonight(now, me, done), waiting = t.waiting.filter((w) => w.kind !== 'year'), wrap = wrapYear(now, me, date, (y) => closedIn(book.days, y));
-  const [jot, setJot] = useState(rec.line), [note, setNote] = useState('');
+  const [note, setNote] = useState('');
+  const score = dayScore(rec.three);
   const open = (d: string) => router.push({ pathname: '/review/[date]', params: { date: d } });
   const first = me.joined === date && !rec.closed;
-  const [title, sub] = rec.closed ? [`${dayOf(date)} closed`, 'Tomorrow’s three are below.'] : first && !evening ? ['Start with today', 'Your first one is open all day.'] : evening ? ['Your evening is open', `${REVIEW.day.minutes}.`] : [`Opens at ${clock(me.opens)}`, `In ${until(minutesUntil(now, opensAt('day', date, me)))}.`];
+  const [title, sub] = rec.closed ? [`${dayOf(date)} reviewed`, score.planned ? GOALS_COPY.dayScore.replace('{done}', String(score.done)).replace('{planned}', String(score.planned)).replace('{toward}', String(score.toward)) : 'Tomorrow’s three are below.'] : first && !evening ? ['Start with today', 'Your first one is open all day.'] : evening ? ['Your evening is open', `${REVIEW.day.minutes}. Review the goals, then set tomorrow.`] : [`Opens at ${clock(me.opens)}`, `In ${until(minutesUntil(now, opensAt('day', date, me)))}.`];
   const ago = memory(date, book.days);
-  const lack = missingGoals(book.goals, date, me)[0];
+  const waitingKinds = new Set(waiting.map((w) => w.kind));
+  const lack = missingGoals(book.goals, date, me).find((kind) => due.includes(kind) && !waitingKinds.has(kind));
+  const extra = (['quarter', 'year'] as Goal['kind'][]).filter((kind) => due.includes(kind));
+  const LABEL = { week: GOALS_COPY.thisWeek, month: GOALS_COPY.thisMonth, quarter: GOALS_COPY.thisQuarter, year: GOALS_COPY.thisYear } as const;
 
   const tick = (task: Task) => {
     if (rec.closed) return;
@@ -61,8 +68,8 @@ export default function Today() {
       <T center style={{ fontSize: 15, paddingTop: 8 }}>{e.week.kept ? 'This week is kept' : `${e.week.closed} closed this week, ${e.week.spare} to spare`}</T>
       {e.run > 1 ? <T center style={{ fontSize: 15 }}>{`${e.run} weeks kept in a row`}</T> : null}
       <View style={{ padding: side, gap: 10 }}>
-        {(evening || first) && !rec.closed ? <Button onPress={() => { if (jot !== rec.line) put([[`day/${date}`, { ...rec, line: jot }]]); open(date); }}>{REVIEW.day.verb}</Button> : null}
-        {yesterday ? <Button quiet onPress={() => open(owed)}>{`${dayOf(owed)} isn’t closed. You have until ${clock(me.opens)}`}</Button> : null}
+        {(evening || first) && !rec.closed ? <Button onPress={() => open(date)}>{REVIEW.day.verb}</Button> : null}
+        {yesterday ? <Button quiet onPress={() => open(owed)}>{`${dayOf(owed)} isn’t reviewed. You have until ${clock(me.opens)}`}</Button> : null}
         {waiting.map((w) => <Button key={w.kind} quiet={!(evening && rec.closed)} onPress={() => router.push({ pathname: '/close/[kind]/[period]', params: { kind: w.kind, period: w.period } })}>{`${REVIEW[w.kind].verb}. ${REVIEW[w.kind].minutes}`}</Button>)}
         {wrap.open ? <Button quiet={!(evening && rec.closed) || waiting.length > 0} onPress={() => router.push('/wrap')}>{WRAP_COPY.today.replace('{year}', String(wrap.year))}</Button> : null}
         <Button quiet onPress={() => void openYearIfSignedIn(() => router.push({ pathname: '/sign-in', params: { next: 'year' } }))}>{HUB.openYear}</Button>
@@ -72,15 +79,17 @@ export default function Today() {
   const rest = (
     <View>
       {heavySpell(book, date) && (local<{ until: string }>('draft/quiet')?.until ?? '') <= date ? <Section title={SUPPORT.card.title} first><T soft>{SUPPORT.card.text}</T><Chips style={{ marginTop: 14 }}><Button quiet onPress={() => router.push('/support')}>{SUPPORT.card.see}</Button><Button quiet onPress={() => put([['draft/quiet', { until: addDays(date, 14) }]])}>{SUPPORT.card.hide}</Button></Chips></Section> : null}
-      {lack ? <Section first={!heavySpell(book, date)}><T>{lack === 'year' ? ASK.year.replace('{year}', date.slice(0, 4)) : ASK[lack]}</T><Button quiet style={{ alignSelf: 'flex-start', marginTop: 12 }} onPress={() => router.push('/goals')}>{GOALS_COPY.add}</Button></Section> : null}
-      <Section title={PLAN.today} first={!lack && !(heavySpell(book, date) && (local<{ until: string }>('draft/quiet')?.until ?? '') <= date)}>
+      {lack ? <Section first={!heavySpell(book, date)}><T>{lack === 'year' ? ASK.year.replace('{year}', date.slice(0, 4)) : ASK[lack]}</T><T kind="small" soft style={{ marginTop: 6 }}>{GOALS_COPY.due.replace('{kind}', lack)}</T><Button quiet style={{ alignSelf: 'flex-start', marginTop: 12 }} onPress={() => router.push('/goals')}>{GOALS_COPY.add}</Button></Section> : null}
+      {!lack && !live.length ? <Section first={!(heavySpell(book, date) && (local<{ until: string }>('draft/quiet')?.until ?? '') <= date)}><T>{GOALS_COPY.noneToday}</T><Button quiet style={{ alignSelf: 'flex-start', marginTop: 12 }} onPress={() => router.push('/goals')}>{GOALS_COPY.addGoal}</Button></Section> : null}
+      {live.length ? <Section title={GOALS_COPY.thisWeek} first={!lack && !(heavySpell(book, date) && (local<{ until: string }>('draft/quiet')?.until ?? '') <= date)}>{goals.length ? goals.map((g, i) => <GoalRow key={g.id} goal={g} all={book.goals} today={date} first={!i} />) : <T soft>{GOALS_COPY.noneWeek}</T>}</Section> : null}
+      {live.length ? <Section title={GOALS_COPY.thisMonth}>{monthGoals.length ? monthGoals.map((g, i) => <GoalRow key={g.id} goal={g} all={book.goals} today={date} first={!i} />) : <T soft>{GOALS_COPY.empty.replace('{kind}', 'month')}</T>}</Section> : null}
+      {extra.map((kind) => { const list = book.goals.filter((g) => g.kind === kind && g.period === periodOf(kind, date, me)); return <Section key={kind} title={LABEL[kind]}>{list.length ? list.map((g, i) => <GoalRow key={g.id} goal={g} all={book.goals} today={date} first={!i} />) : <T soft>{GOALS_COPY.empty.replace('{kind}', kind)}</T>}</Section>; })}
+      <Section title={PLAN.today}>
         <ThreeList date={date} closed={rec.closed} onTick={tick} onPush={push} />
         {note ? <T kind="small" soft style={{ marginTop: 8 }}>{note}</T> : null}
       </Section>
       <Section title={PLAN.tomorrow}><PlanTomorrow today={date} /></Section>
       {marks.length ? <Section title="Marks"><Chips style={{ marginTop: 8 }}>{marks.map((m) => { const n = between(book.days, addDays(week, -6), date).filter((x) => x.marks[m.id]).length; const on = !!rec.marks[m.id]; return <Chip key={m.id} on={on} onPress={() => { const { [m.id]: _, ...restMarks } = rec.marks; put([[`day/${date}`, { ...rec, marks: on ? restMarks : { ...rec.marks, [m.id]: 1 } }]]); }}>{`${m.name}, ${n} of ${m.perWeek}`}</Chip>; })}</Chips></Section> : null}
-      {rec.closed ? null : <Section title="Anything you’d hate to lose by tonight?"><Field value={jot} onChangeText={setJot} onBlur={() => { if (jot !== rec.line) put([[`day/${date}`, { ...rec, line: jot }]]); }} placeholder="Jot it here. It’ll be in tonight’s review" accessibilityLabel="Jot something down" style={{ marginTop: 6 }} /></Section>}
-      <Section title="This week">{goals.length ? goals.map((g, i) => <GoalRow key={g.id} goal={g} all={book.goals} today={date} first={!i} />) : <T soft>No goals for this week yet. Add one on the Goals page.</T>}</Section>
       <Section title="Opening next">{next.map((u) => <Pressable key={u.kind} accessibilityRole="button" onPress={() => u.kind === 'year' ? void openYearIfSignedIn(() => router.push({ pathname: '/sign-in', params: { next: 'year' } })) : router.push('/reviews')} style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 12, paddingVertical: 10 }}><View style={{ flex: 1 }}><T kind="goal">{REVIEW[u.kind].name}</T><T kind="small" soft>{`Opens ${short(u.opens.date)} at ${clock(u.opens.minutes)}.`}</T></View><T kind="strong" style={{ fontSize: 15 }}>{until(minutesUntil(now, u.opens))}</T></Pressable>)}</Section>
       {ago ? <Section title={ago.name}><Pressable accessibilityRole="button" onPress={() => router.push({ pathname: '/day/[date]', params: { date: ago.date } })}><T kind="line" style={{ fontSize: 20, lineHeight: 28, marginTop: 10 }}>{ago.line}</T><T kind="small" soft style={{ marginTop: 5 }}>{long(ago.date)}</T></Pressable></Section> : null}
     </View>

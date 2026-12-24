@@ -57,5 +57,7 @@ export function writingFor(book: Book, kind: "week" | "month" | "quarter", perio
     if (calls.length) out.push("### What they said would happen", ...calls.map((f) => `- ${f.chance}% that: ${f.text}. ${f.outcome === "yes" ? "It did" : f.outcome === "no" ? "It didn’t" : "Not settled"}.`));
   }
   out.push(...goalsFor(book, kind, period, today));
+  const rec = kind === "week" ? book.weeks.find((w) => w.period === period) : kind === "month" ? book.months.find((m) => m.period === period) : book.quarters.find((q) => q.period === period);
+  if (rec?.checks?.length) out.push("### Goals, as they stood when this review closed", ...rec.checks.map((c) => `- ${c.text}: ${c.value} of ${c.target}, ${c.pace}${c.mark ? `, ${c.mark}` : ""}. ${c.done} of ${c.chosen} daily things went into it.`));
   return out.join("\n");
 }

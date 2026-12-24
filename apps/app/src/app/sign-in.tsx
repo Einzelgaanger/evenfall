@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
-import { ACCOUNT } from '@app/core';
+import { ACCOUNT, APP } from '@app/core';
 import { Page } from '@/ui/Page';
 import { Button, Check, Field, Section, T } from '@/ui/bits';
 import { leave } from '@/ui/leave';
@@ -56,9 +56,10 @@ export default function SignIn() {
   return (
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <Page look="day" title={title} lead={lead}>
-        <View style={{ paddingHorizontal: pad }}>
+        <View style={{ paddingHorizontal: pad, paddingBottom: 4 }}><T kind="h2">{APP.name}</T><T kind="small" soft>{APP.line}</T></View>
+        {me.joined ? <View style={{ paddingHorizontal: pad }}>
           <Pressable accessibilityRole="button" onPress={leave} style={{ minHeight: 44, justifyContent: 'center' }}><T soft>Back</T></Pressable>
-        </View>
+        </View> : null}
         {needAgree ? <Section first>
           <Pressable accessibilityRole="checkbox" aria-checked={age} onPress={() => setAge(!age)} style={{ minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 12 }}><Check state={age ? 'done' : null} /><T style={{ flex: 1 }}>{ACCOUNT.age}</T></Pressable>
           <Pressable accessibilityRole="checkbox" aria-checked={agree} onPress={() => setAgree(!agree)} style={{ minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 12 }}><Check state={agree ? 'done' : null} /><T style={{ flex: 1 }}>{ACCOUNT.agree}</T></Pressable>
@@ -76,7 +77,6 @@ export default function SignIn() {
           <Button style={{ marginTop: 16 }} disabled={busy || !email.trim() || password.length < (mode === 'up' ? 8 : 1)} onPress={() => void enter()}>{mode === 'up' ? ACCOUNT.create : ACCOUNT.enter}</Button>
           {mode === 'in' ? <Button quiet style={{ marginTop: 10 }} onPress={() => { setMode('forgot'); setNote(''); }}>{ACCOUNT.forgot}</Button> : null}
           <Button quiet style={{ marginTop: 10 }} onPress={() => { setMode(mode === 'up' ? 'in' : 'up'); setNote(''); }}>{mode === 'up' ? ACCOUNT.haveAccount : ACCOUNT.needAccount}</Button>
-          <Button quiet style={{ marginTop: 10 }} onPress={leave}>{ACCOUNT.later}</Button>
         </Section>}
         {note ? <Section><T>{note}</T></Section> : null}
       </Page>

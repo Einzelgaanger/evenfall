@@ -13,6 +13,6 @@ npm run app
 
 Press **Look around first** for a made-up year, or start your own evening.
 
-`npm run site` opens the website at localhost:3000, with the app inside it at `/app`. The 2026 review is there already, at `/2026.html`.
+`npm run site` opens the website at localhost:3000, with the app inside it at `/app`. Create an account first. The 2026 review at `/2026.html` opens after you sign in.
 
 `npm test` checks the calculations, the database and the sync. `docs/BUILD_GUIDE.md` is the plan. Its first section is for you, and the rest is for Cursor.

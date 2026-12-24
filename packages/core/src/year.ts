@@ -1,10 +1,11 @@
 // year.ts
 // What the year's evenings already know, put into the yearly review before it opens.
 // Keys are the ones in the yearly form. Everything here can be changed by the person, and the first question stays empty on purpose.
-import type { Book } from "./types";
+import type { Book, DateKey, GoalCheck } from "./types";
+import { firstDay, lastDay } from "./schedule";
 import { feels, mean } from "./stats";
-import { digest } from "./digest";
-import { progress } from "./goals";
+import { digest, hours, percent } from "./digest";
+import { checksFor, progress } from "./goals";
 
 const M = ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12"];
 type Value = string | number;
@@ -43,5 +44,43 @@ export function yearStart(book: Book, year: number) {
     wins: book.goals.filter((g) => g.period.startsWith(y) && g.kind !== "week" && progress(g, to).pace === "done").map((g) => g.text),
     people: d.people.map((p) => ({ name: p.name, days: p.days, want: book.people.find((x) => x.id === p.id)?.want ?? null })),
     forecasts: book.forecasts.filter((f) => f.due >= from && f.due <= to),
+    pack: yearPack(book, year, to),
+  };
+}
+
+// Everything the evenings kept, gathered for a year report. Closed reviews hold a snapshot of each goal.
+export function yearPack(book: Book, year: number, today: DateKey) {
+  const y = String(year), from = `${y}-01-01`, to = `${y}-12-31`;
+  const until = today < to ? today : to;
+  const d = digest(book, from, until, today);
+  const inYear = (period: string) => period.startsWith(y) || (period.length === 10 && firstDay("week", period) <= to && lastDay("week", period) >= from);
+  const stored = [
+    ...book.weeks.filter((w) => inYear(w.period)).flatMap((w) => w.checks ?? []),
+    ...book.months.filter((m) => m.period.startsWith(y)).flatMap((m) => m.checks ?? []),
+    ...book.quarters.filter((q) => q.period.startsWith(y)).flatMap((q) => q.checks ?? []),
+  ];
+  const goals = book.goals.filter((g) => inYear(g.period));
+  const checks: GoalCheck[] = stored.length ? stored : checksFor(goals, book.goals, book.days, until, {});
+  const hit = checks.filter((c) => c.pace === "done" || c.mark === "done").length;
+  return {
+    year,
+    evenings: d.evenings,
+    possible: d.possible,
+    feel: d.feel,
+    sleep: d.sleep === null ? null : hours(d.sleep),
+    three: { set: d.three.set, done: d.three.done, rate: percent(d.three.rate) },
+    lines: d.lines.length,
+    weeks: book.weeks.filter((w) => inYear(w.period)).map((w) => ({ period: w.period, see: w.see, star: w.star, checks: w.checks ?? [] })),
+    months: book.months.filter((m) => m.period.startsWith(y)).map((m) => ({ period: m.period, name: m.name, keep: m.keep, stop: m.stop, start: m.start, checks: m.checks ?? [] })),
+    quarters: book.quarters.filter((q) => q.period.startsWith(y)).map((q) => ({ period: q.period, title: q.replay.title, moved: q.moved, checks: q.checks ?? [] })),
+    goals: goals.map((g) => ({ text: g.text, kind: g.kind, period: g.period, ...progress(g, until) })),
+    checks,
+    done: hit,
+    set: checks.length,
+    forecasts: book.forecasts.filter((f) => f.due >= from && f.due <= to),
+    watches: book.watches.map((w) => ({ name: w.name, unit: w.unit, log: w.log.filter((x) => x.date >= from && x.date <= until) })),
+    things: book.things,
+    people: d.people,
+    marks: d.marks,
   };
 }

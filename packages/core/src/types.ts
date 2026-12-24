@@ -52,9 +52,25 @@ export type Watch = { id: string; name: string; unit: string; better: "up" | "do
 export type Areas = Record<string, { matters: number | null; got: number | null }>;
 
 export type Reading = { on: DateKey; reply: unknown }; // what Claude sent back, if they asked. The shapes are in lib/server/ai.ts
-export type Week = { period: string; on: DateKey; star: DateKey | null; see: string; block: string; then: string; gave: string; took: string; claude?: Reading };
-export type Month = { period: string; on: DateKey; star: DateKey | null; name: string; areas: Areas; keep: string; stop: string; start: string; claude?: Reading };
-export type Quarter = { period: string; on: DateKey; replay: Record<"title" | "expected" | "happened" | "knew" | "difference" | "next", string>; moved: string; instead: string; drop: string; claude?: Reading };
+// How a goal stood when its review closed: what was set, what happened, and what they decided.
+export type GoalMark = "done" | "carry" | "let" | null;
+export type GoalCheck = {
+  id: string;
+  text: string;
+  kind: Exclude<Kind, "day">;
+  period: string;
+  value: number;
+  from: number;
+  target: number;
+  share: number;
+  pace: "done" | "ahead" | "on pace" | "behind" | "missed" | "dropped" | "open";
+  chosen: number; // daily things picked for it
+  done: number; // of those, how many were finished
+  mark: GoalMark;
+};
+export type Week = { period: string; on: DateKey; star: DateKey | null; see: string; block: string; then: string; gave: string; took: string; checks?: GoalCheck[]; claude?: Reading };
+export type Month = { period: string; on: DateKey; star: DateKey | null; name: string; areas: Areas; keep: string; stop: string; start: string; checks?: GoalCheck[]; claude?: Reading };
+export type Quarter = { period: string; on: DateKey; replay: Record<"title" | "expected" | "happened" | "knew" | "difference" | "next", string>; moved: string; instead: string; drop: string; checks?: GoalCheck[]; claude?: Reading };
 
 // Everything a person has, in one place. The app holds this in memory and every page is worked out from it.
 export type Book = {

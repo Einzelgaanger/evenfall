@@ -140,10 +140,39 @@ describe("goals", () => {
     const next = c.writeTomorrow(blank("2027-04-07", { closed: false }), [{ id: "1", text: "  One  ", goal: null, state: null }, { id: "2", text: "", goal: null, state: null }, { id: "3", text: "Three", goal: "w", state: null }, { id: "4", text: "Four", goal: null, state: null }]);
     expect(next.three.map((t) => t.text)).toEqual(["  One  ", "Three", "Four"]);
   });
+  it("lists this week's goals, then this month's, for a daily review", () => {
+    const week = g({ id: "w", kind: "week", period: "2027-04-11" });
+    const month = g({ id: "m", kind: "month", period: "2027-04" });
+    const dropped = g({ id: "d", kind: "week", period: "2027-04-11", dropped: true });
+    const other = g({ id: "o", kind: "week", period: "2027-04-04" });
+    expect(c.livingGoals([month, week, dropped, other], "2027-04-06", s).map((x) => x.id)).toEqual(["w", "m"]);
+    expect(c.dayScore([{ id: "t1", text: "Run", goal: "w", state: "done" }, { id: "t2", text: "Write", goal: null, state: "partly" }])).toEqual({ planned: 2, done: 1, partly: 1, toward: 1 });
+    expect(c.dayScore([])).toEqual({ planned: 0, done: 0, partly: 0, toward: 0 });
+  });
   it("asks for goals that this year, quarter, month and week still lack, biggest first", () => {
     const year = g({ id: "y", kind: "year", period: "2027" });
     expect(c.missingGoals([], "2027-04-06", s)).toEqual(["year", "quarter", "month", "week"]);
     expect(c.missingGoals([year], "2027-04-06", s)).toEqual(["quarter", "month", "week"]);
+  });
+  it("brings goals onto the dashboard at the turn of the week, month, quarter and year", () => {
+    expect(c.dueOn("2027-01-03", s)).toEqual(["week", "year"]); // Sunday, still in the year window
+    expect(c.dueOn("2027-01-04", s)).toEqual(["week", "year"]); // Monday
+    expect(c.dueOn("2027-01-06", s)).toEqual(["year"]);
+    expect(c.dueOn("2027-01-29", s)).toEqual(["month"]);
+    expect(c.dueOn("2027-01-31", s)).toEqual(["week", "month"]);
+    expect(c.dueOn("2027-02-01", s)).toEqual(["week", "month"]);
+    expect(c.dueOn("2027-03-31", s)).toEqual(["month", "quarter"]);
+    expect(c.dueOn("2027-04-06", s)).toEqual([]);
+    expect(c.dueOn("2027-12-26", s)).toEqual(["week", "year"]);
+    expect(c.dueOn("2027-01-12", { ...s, weekEnds: 5 })).toEqual([]); // Tuesday, weeks end Friday
+    expect(c.dueOn("2027-01-15", { ...s, weekEnds: 5 })).toEqual(["week"]); // Friday
+    expect(c.dueOn("2027-01-16", { ...s, weekEnds: 5 })).toEqual(["week"]); // Saturday
+  });
+  it("keeps what was set against what happened", () => {
+    const goal = g({ id: "w", kind: "week", period: "2027-01-17", measure: { type: "times", target: 3 }, log: [{ date: "2027-01-12", value: 1 }, { date: "2027-01-14", value: 1 }] });
+    const check = c.goalCheck(goal, [goal], [blank("2027-01-12", { three: [{ id: "t1", text: "Run", goal: "w", state: "done" }] })], "2027-01-17", "carry");
+    expect(check).toMatchObject({ value: 2, target: 3, pace: "behind", chosen: 1, done: 1, mark: "carry" });
+    expect(c.checksFor([goal], [goal], [], "2027-01-17", { w: "let" })[0].mark).toBe("let");
   });
   it("gives half for partly", () => {
     const t = (state: "done" | "partly" | "no" | null) => ({ id: "", text: "", goal: null, state });
@@ -304,6 +333,23 @@ describe("filling the yearly review", () => {
     expect(y.numbers).toContainEqual({ name: "Savings", start: 18000, now: 41000 });
     expect(y.replays).toHaveLength(3);
     expect(y.wins).toContain("Run a half marathon");
+    expect(y.pack.evenings).toBeGreaterThan(200);
+    expect(y.pack.goals.length).toBeGreaterThan(10);
+    expect(y.pack.checks.length).toBeGreaterThan(10);
+  });
+});
+
+describe("the year pack", () => {
+  it("gathers the evenings, the goals and each closed review", () => {
+    const book = c.sampleBook();
+    const week = book.weeks[0];
+    const packed = { ...book, weeks: [{ ...week, checks: [{ id: "g1", text: "Run three times", kind: "week" as const, period: week.period, value: 3, from: 0, target: 3, share: 1, pace: "done" as const, chosen: 3, done: 3, mark: "done" as const }] }, ...book.weeks.slice(1)] };
+    const p = c.yearPack(packed, 2026, "2026-12-31");
+    expect(p.evenings).toBeGreaterThan(200);
+    expect(p.weeks.length).toBeGreaterThan(40);
+    expect(p.months).toHaveLength(12);
+    expect(p.checks[0]).toMatchObject({ text: "Run three times", mark: "done" });
+    expect(c.yearPack(book, 2026, "2026-12-31").checks.length).toBeGreaterThan(10); // no snapshot yet: work it out from the goals
   });
 });
 

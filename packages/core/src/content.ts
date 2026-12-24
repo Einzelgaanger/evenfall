@@ -12,7 +12,7 @@ export const AREAS: Record<string, string> = { family: "Family", love: "Love", f
 export type Step = { id: string; title: string; help?: string; ph?: string; optional?: boolean };
 
 export const REVIEW: Record<Kind, { name: string; verb: string; closed: string; minutes: string; opens: string }> = {
-  day: { name: "Daily", verb: "Close the day", closed: "{weekday} closed", minutes: "About three minutes", opens: "every evening" },
+  day: { name: "Daily", verb: "Review today", closed: "{weekday} reviewed", minutes: "About three minutes", opens: "every evening" },
   week: { name: "Weekly", verb: "Close the week", closed: "Week closed", minutes: "About ten minutes", opens: "on the last evening of your week" },
   month: { name: "Monthly", verb: "Close the month", closed: "{month} closed", minutes: "About fifteen minutes", opens: "on the last evening of the month" },
   quarter: { name: "Quarterly", verb: "Close the quarter", closed: "Quarter closed", minutes: "About forty minutes", opens: "on the last evening of March, June and September" },
@@ -21,7 +21,7 @@ export const REVIEW: Record<Kind, { name: string; verb: string; closed: string; 
 
 export const INSTALL = {
   title: "Install Evenfall",
-  lead: "Add it to your home screen and open it like an app.",
+  lead: "Add Evenfall to your home screen and open it like an app.",
   action: "Install",
   iphone: "On iPhone, tap Share, then Add to Home Screen.",
   ready: "Evenfall is on this device.",
@@ -30,7 +30,7 @@ export const INSTALL = {
 export const HUB = {
   title: "Reviews",
   lead: "Daily, weekly, monthly, quarterly, and the year. Each one is here, with when it opens and what you have already done.",
-  daily: "Close today, then look back at any day you have finished.",
+  daily: "Review today against the goals you set, then look back at any day you have finished.",
   weekly: "Once a week: see the seven days together, keep one line, and set next week.",
   monthly: "Once a month: name it, see where your time went, and set next month.",
   quarterly: "Four times a year: look at three months, and decide what to keep or let go.",
@@ -40,8 +40,10 @@ export const HUB = {
   yearTitle: "The year",
   yearPage: "2026 review, 2027 plan",
   yearPageHelp: "Seven sittings, one an evening. Sign in to open it. What you write is scrambled and kept with your account.",
-  yearNeed: "Sign in to open the 2026 review.",
+  yearNeed: "Create an account first. The evenings and the 2026 review stay inside.",
   openYear: "Open the 2026 review",
+  enter: "Create an account",
+  haveAccount: "I already have an account",
   openNow: "Open now",
   opens: "Opens",
   past: "Already done",
@@ -50,7 +52,7 @@ export const HUB = {
   reviews: "See all reviews",
   waiting: "You can fill this in when it opens.",
   opensToday: "Opens today at {time}.",
-  closedToday: "Today is closed.",
+  closedToday: "Today is reviewed.",
 };
 
 export const HELLO = {
@@ -73,7 +75,7 @@ export const HELLO = {
   start: "Start tonight",
   look: "Look around first",
   year: "Do the 2026 review",
-  startHelp: "No account needed to try the evenings. Sign in when you want this year kept, and to open the 2026 review.",
+  startHelp: "Your evenings and the 2026 review stay with this account.",
 };
 
 export const ACCOUNT = {
@@ -99,7 +101,7 @@ export const ACCOUNT = {
   signOut: "Sign out",
   keep: "Keep this year safe",
   keepHelp: "Sign in and there is a scrambled copy, so a lost phone or a cleared browser does not lose your year.",
-  missing: "Accounts are not ready yet. You can still use the evenings here.",
+  missing: "Accounts are not ready yet. Try again in a moment.",
   badEmail: "That email does not look right.",
   badPassword: "That email or password did not work.",
   weak: "Use a password of at least eight characters.",
@@ -122,7 +124,7 @@ export const PLAN = {
   today: "Today’s three",
   tomorrow: "Tomorrow’s three",
   write: "Write tomorrow’s three",
-  writeHelp: "Do this tonight. Tomorrow you can mark each one done, or push it on.",
+  writeHelp: "Each one can sit under a goal. Tomorrow you mark them done, or push them on.",
   labels: ["The one that matters", "Another", "And one more, if there’s room"] as const,
   done: "Done",
   push: "Tomorrow",
@@ -147,6 +149,21 @@ export const GOALS_COPY = {
   noneEffort: "None of your daily things have been for this yet.",
   three: "Three at a time. Finish one or let one go to add another.",
   empty: "Nothing set for this {kind}.",
+  thisWeek: "This week",
+  thisMonth: "This month",
+  thisQuarter: "This quarter",
+  thisYear: "This year",
+  noneWeek: "No goals for this week yet. Add one on the Goals page.",
+  noneSet: "No goals were set for this {kind}.",
+  noneToday: "No weekly or monthly goals yet. Add them so today has something to review.",
+  checkHelp: "What you set, next to what happened. Then you can set the next ones.",
+  dayScore: "{done} of {planned} done today. {toward} of them sat under a goal.",
+  dayScoreNone: "Nothing was planned for today.",
+  addGoal: "Add a goal",
+  markDone: "It’s done",
+  markCarry: "Carry it on",
+  markLet: "Let it go",
+  due: "A new {kind} is starting. Look at what you set, then add goals if you like.",
 };
 
 export const LOOK = {
@@ -170,13 +187,13 @@ export const LOOK = {
 };
 
 export const EVENING: Step[] = [
-  { id: "feel", title: "How did today feel?", help: "Pick the one that fits the whole day, not just the last hour." },
-  { id: "three", title: "Did you do last night’s three things?", help: "Mark each one. Not today is allowed." },
+  { id: "goals", title: "Where do your goals stand today?", help: "What you set, next to where it is now. Log anything that moved." },
+  { id: "three", title: "Did today’s three move those goals?", help: "Mark each one. Not today is allowed." },
   { id: "marks", title: "Which of these happened today?" },
-  { id: "got", title: "What took most of today?", help: "Choose up to three. Leave it empty if nothing did." },
-  { id: "line", title: "One thing worth remembering", help: "A sentence is plenty. Skip this if today wasn’t that kind of day.", ph: "Somebody said something. Something went right.", optional: true },
-  { id: "ask", title: "", optional: true }, // tonight's question, from ask()
-  { id: "tomorrow", title: "What are tomorrow’s three things?", help: "Write them down so you can stop holding them in your head.", ph: "One thing" },
+  { id: "got", title: "Where did the effort go?", help: "Choose up to three. Leave it empty if nothing stood out." },
+  { id: "tomorrow", title: "What are tomorrow’s three things?", help: "Each one can sit under a goal, so the next day has something to review.", ph: "One thing" },
+  { id: "feel", title: "How did today feel?", help: "Pick the one that fits the whole day. It is kept with the year." },
+  { id: "line", title: "What moved today?", help: "One line on the goals, if something did. Skip this if nothing did.", ph: "The run happened. The draft went out.", optional: true },
 ];
 export const EVENING_WORDS = {
   sleep: "How many hours did you sleep last night?", people: "Who was part of today?", noPlan: "You didn’t plan anything for today. That’s allowed.",
@@ -187,7 +204,7 @@ export const EVENING_WORDS = {
 export const WEEK: Step[] = [
   { id: "look", title: "Your week", help: "The seven days together, before you write anything." },
   { id: "star", title: "Which line from this week do you want to keep?", help: "One from the week. It goes on to the month." },
-  { id: "goals", title: "How did this week’s goals end?", help: "Mark each one done, carried on, or let go." },
+  { id: "goals", title: "How did this week’s goals end?", help: "What you set, next to what happened. Then you can set the next ones." },
   { id: "see", title: "Looking at the week, what stands out?", help: "There is no right answer. A sentence is enough.", ph: "The good days had something in common" },
   { id: "block", title: "What got in the way?", help: "Then write what you’ll do if it happens again.", optional: true },
   { id: "energy", title: "What gave you energy, and what drained it?", help: "People, places, hours of the day.", optional: true },
@@ -200,7 +217,7 @@ export const MONTH: Step[] = [
   { id: "matters", title: "How much does each part of life matter to you?", help: "You only do this once. After that you can change any of them when it changes." },
   { id: "areas", title: "How much of you did each part of life get this month?", help: "Rate each one. Leave alone any that don’t apply." },
   { id: "numbers", title: "Where do your numbers stand today?", help: "Fill in the ones you track. Leave the rest empty." },
-  { id: "goals", title: "How did this month’s goals end?" },
+  { id: "goals", title: "How did this month’s goals end?", help: "What you set, next to what happened. Then you can set the next ones." },
   { id: "keep", title: "What will you keep, stop, and start?", help: "One of each, or fewer." },
   { id: "next", title: "What are next month’s three things?" },
 ];
@@ -211,7 +228,7 @@ export const QUARTER: Step[] = [
   { id: "name", title: "Give {month} a short name", help: "Two or three words. You’ll see it on your year.", ph: "Windows down" },
   { id: "areas", title: "How much of you did each part of life get in {month}?" },
   { id: "numbers", title: "Where do your numbers stand today?" },
-  { id: "goals", title: "How did this quarter’s goals end?" },
+  { id: "goals", title: "How did this quarter’s goals end?", help: "What you set, next to what happened. Then you can set the next ones." },
   { id: "forecasts", title: "Did what you predicted actually happen?" },
   { id: "replay", title: "Take one decision apart", help: "One that mattered, whether or not it went well." },
   { id: "replay2", title: "What did you know, and what changes next time?" },
@@ -223,6 +240,10 @@ export const QUARTER: Step[] = [
 export const NEXT: Record<"week" | "month", Step> = {
   month: { id: "next-month", title: "And {next}, up to three", help: "You can leave this and do it on the Goals page." },
   week: { id: "next-week", title: "And next week, up to three", help: "Small enough to finish by {end}." },
+};
+export const CHECK: Record<"week" | "month", Step> = {
+  month: { id: "goals-month", title: "How did this month’s goals end?", help: "What you set, next to what happened. Then you can set the next ones." },
+  week: { id: "goals-week", title: "How did this week’s goals end?", help: "What you set, next to what happened. Then you can set the next ones." },
 };
 export const FIELDS = {
   week: {
@@ -261,7 +282,7 @@ export const WRAP_COPY = {
 
 // Notifications. Nothing here says anything about the person: these show on a locked phone.
 export const NUDGE: Record<Kind, { title: string; body: string }> = {
-  day: { title: "Your evening is open", body: "Three minutes, then you’re done." },
+  day: { title: "Your evening is open", body: "Review today against the goals, then you’re done." },
   week: { title: "Your week is open", body: "Ten minutes to look back, then three things for next week." },
   month: { title: "Your month is open", body: "See it all in one place, and give it a name." },
   quarter: { title: "Your quarter is open", body: "Forty minutes, some time this week." },

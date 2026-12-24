@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Pressable, View } from 'react-native';
-import { addDays, periodOf, PLAN, progress, writeTomorrow, type Task } from '@app/core';
+import { addDays, livingGoals, PLAN, progress, writeTomorrow, type Task } from '@app/core';
 import { Button, Check, Chip, Chips, Field, T, tap } from './bits';
 import { newId, useStore } from '@/store/store';
 
@@ -31,7 +31,7 @@ export function ThreeList({ date, closed, onTick, onPush }: { date: string; clos
 
 export function PlanTomorrow({ today }: { today: string }) {
   const { book, me, day, put } = useStore(), nextDate = addDays(today, 1), rec = day(nextDate);
-  const week = periodOf('week', nextDate, me), goals = book.goals.filter((g) => g.kind === 'week' && g.period === week && !['done', 'dropped'].includes(progress(g, today).pace));
+  const goals = livingGoals(book.goals, nextDate, me).filter((g) => !['done', 'dropped'].includes(progress(g, today).pace));
   const [rows, setRows] = useState(() => [0, 1, 2].map((i) => rec.three[i] ?? { id: newId(), text: '', goal: null as string | null }));
   useEffect(() => { setRows([0, 1, 2].map((i) => rec.three[i] ?? { id: newId(), text: '', goal: null })); }, [nextDate, rec.three.map((t) => t.id + t.text + t.goal).join('|')]);
   const save = (next: typeof rows) => {

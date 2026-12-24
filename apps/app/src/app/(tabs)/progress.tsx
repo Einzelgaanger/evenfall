@@ -63,7 +63,7 @@ export default function Progress() {
         <View style={{ flex: 1 }}><Section title="Marks">{range === 'week' || range === 'month' ? <T kind="small" soft>One box for each day.</T> : <T kind="small" soft>One box for each week. Full means you met your number.</T>}<Marks kind={range} from={from} to={to} end={end} /></Section></View>
       </View>
       <View style={{ flexDirection: wide ? 'row' : 'column' }}>
-        <View style={{ flex: 1 }}><Section title="What got your days">{d.things.length ? <>{hide ? null : <T kind="small" soft>The dot is how those days felt.</T>}<Counts rows={d.things.slice(0, 7)} hideFeel={hide} /></> : <T soft>What you pick when you close a day will show up here.</T>}</Section></View>
+        <View style={{ flex: 1 }}><Section title="What got your days">{d.things.length ? <>{hide ? null : <T kind="small" soft>The dot is how those days felt.</T>}<Counts rows={d.things.slice(0, 7)} hideFeel={hide} /></> : <T soft>What you pick when you review a day will show up here.</T>}</Section></View>
         <View style={{ flex: 1 }}><Section title="Who was in them">{d.people.length ? <Counts rows={d.people.slice(0, 7)} hideFeel={hide} /> : <T soft>Who you name in the evening will show up here.</T>}</Section></View>
       </View>
       <View style={{ flexDirection: wide ? 'row' : 'column' }}>
@@ -93,11 +93,11 @@ function Breakdown({ kind, period, end }: { kind: Goal['kind']; period: string; 
   const { book, me, now } = useStore(), today = dayNow(now), hide = !!me.hideFeel, from = firstDay(kind, period), c = useLook();
   if (kind === 'week') return <View>{Array.from({ length: Math.max(0, Math.min(7, daysBetween(from, end) + 1)) }, (_, i) => addDays(from, i)).map((d) => {
     const r = book.days.find((x) => x.date === d);
-    if (!r?.closed) return <View key={d} style={{ flexDirection: 'row', gap: 12, alignItems: 'center', paddingVertical: 12, borderTopWidth: 1, borderColor: c.line }}>{hide ? null : <Sun feel={null} />}<T kind="strong" style={{ width: 90 }}>{dayOf(d)}</T><T kind="small" soft>{d === today ? 'Tonight' : 'Not closed'}</T></View>;
-    const done = r.three.filter((t) => t.state === 'done').length;
+    if (!r?.closed) return <View key={d} style={{ flexDirection: 'row', gap: 12, alignItems: 'center', paddingVertical: 12, borderTopWidth: 1, borderColor: c.line }}>{hide ? null : <Sun feel={null} />}<T kind="strong" style={{ width: 90 }}>{dayOf(d)}</T><T kind="small" soft>{d === today ? 'Tonight' : 'Not reviewed'}</T></View>;
+    const done = r.three.filter((t) => t.state === 'done').length, toward = r.three.filter((t) => t.goal).length;
     return <Pressable key={d} accessibilityRole="button" onPress={() => router.push({ pathname: '/day/[date]', params: { date: d } })} style={{ paddingVertical: 12, borderTopWidth: 1, borderColor: c.line }}>
-      <View style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}>{hide ? null : <Sun feel={r.feel} />}<T kind="strong" style={{ width: 90 }}>{dayOf(d)}</T>{hide ? null : <T kind="small">{feelWord(r.feel ?? 0)}</T>}<T kind="small" soft>{r.three.length ? `${done} of ${r.three.length}` : '–'}</T><T kind="small" soft>{hours(r.sleep)}</T></View>
-      {r.line ? <T kind="line" style={{ marginTop: 4, marginLeft: hide ? 0 : 52 }}>{r.line}</T> : <T kind="small" soft style={{ marginLeft: hide ? 0 : 52 }}>No line</T>}
+      <View style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}>{hide ? null : <Sun feel={r.feel} />}<T kind="strong" style={{ width: 90 }}>{dayOf(d)}</T><T kind="small">{r.three.length ? `${done} of ${r.three.length} done` : 'Nothing planned'}</T><T kind="small" soft>{toward ? `${toward} under a goal` : ''}</T></View>
+      {r.line ? <T kind="line" style={{ marginTop: 4, marginLeft: hide ? 0 : 52 }}>{r.line}</T> : null}
     </Pressable>;
   })}</View>;
   const sub = kind === 'year' ? 'month' : 'week', rows: string[] = [];

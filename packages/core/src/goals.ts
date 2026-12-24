@@ -1,7 +1,7 @@
 // goals.ts
 // How far along a goal is, and whether that's far enough for today.
-import type { DateKey, Day, Goal, Settings, Task } from "./types";
-import { daysBetween, firstDay, lastDay, periodOf } from "./schedule";
+import type { DateKey, Day, Goal, GoalCheck, GoalMark, Settings, Task } from "./types";
+import { daysBetween, firstDay, lastDay, periodOf, weekday } from "./schedule";
 
 export type Pace = "done" | "ahead" | "on pace" | "behind" | "missed" | "dropped" | "open"; // "open" is a tick goal that isn't ticked
 
@@ -110,10 +110,43 @@ export function writeTomorrow(tomorrow: Day, three: Task[]): Day {
   return { ...tomorrow, three: three.filter((t) => t.text.trim()).slice(0, 3).map((t) => ({ ...t, state: t.state ?? null })) };
 }
 
+// The week's goals, then the month's, for the stretch today sits in. Dropped ones are left out.
+export function livingGoals(goals: Goal[], today: DateKey, s: Settings): Goal[] {
+  return (["week", "month"] as const).flatMap((kind) => goals.filter((g) => g.kind === kind && g.period === periodOf(kind, today, s) && !g.dropped));
+}
+
+// How today's three went: planned, done, partly, and how many were tied to a goal.
+export function dayScore(three: Task[]) {
+  const planned = three.filter((t) => t.text.trim());
+  return { planned: planned.length, done: planned.filter((t) => t.state === "done").length, partly: planned.filter((t) => t.state === "partly").length, toward: planned.filter((t) => t.goal).length };
+}
+
 // Which levels still have no goal for the period today sits in. Biggest first, so a new year is asked for first.
 export function missingGoals(goals: Goal[], today: DateKey, s: Settings): Goal["kind"][] {
   return (["year", "quarter", "month", "week"] as const).filter((kind) => !goals.some((g) => g.kind === kind && g.period === periodOf(kind, today, s) && !g.dropped));
 }
+
+// Sunday and Monday for the week, the turn of the month, the last days of a quarter, and the year review window.
+// Today uses this so new goals are asked for when a stretch is starting or ending, not every morning.
+export function dueOn(today: DateKey, s: Settings): Goal["kind"][] {
+  const out: Goal["kind"][] = [];
+  const start = ((s.weekEnds + 1) % 7) as Settings["weekEnds"];
+  if (weekday(today) === s.weekEnds || weekday(today) === start) out.push("week");
+  const monthEnd = lastDay("month", periodOf("month", today, s));
+  if (+today.slice(8) <= 2 || daysBetween(today, monthEnd) <= 2) out.push("month");
+  const q = periodOf("quarter", today, s);
+  if (daysBetween(today, lastDay("quarter", q)) <= 3 || daysBetween(firstDay("quarter", q), today) <= 1) out.push("quarter");
+  if (today.slice(5) >= "12-26" || today.slice(5) <= "01-07") out.push("year");
+  return out;
+}
+
+// What was set, against what happened, ready to keep with the closed review.
+export function goalCheck(goal: Goal, all: Goal[], days: Day[], today: DateKey, mark: GoalMark = null): GoalCheck {
+  const p = progress(goal, today), fed = fedBy(goal, all, days);
+  return { id: goal.id, text: goal.text, kind: goal.kind, period: goal.period, value: p.value, from: p.from, target: p.target, share: p.share, pace: p.pace, chosen: fed.chosen, done: fed.done, mark };
+}
+export const checksFor = (goals: Goal[], all: Goal[], days: Day[], today: DateKey, marked: Record<string, GoalMark>) =>
+  goals.map((g) => goalCheck(g, all, days, today, marked[g.id] ?? (g.dropped || progress(g, today).pace === "done" ? (g.dropped ? "let" : "done") : null)));
 
 export const goalLine = (goal: Goal, today: DateKey) => {
   const p = progress(goal, today), m = goal.measure;
