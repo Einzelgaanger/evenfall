@@ -1,0 +1,13 @@
+.git
+.gitignore
+**/.env
+**/.env.*
+!**/.env.example
+**/node_modules
+**/.next
+**/.expo
+**/dist
+apps/site/public/app
+**/*.tsbuildinfo
+docs
+README.md
