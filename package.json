@@ -1,0 +1,11 @@
+{
+  "name": "evenings",
+  "private": true,
+  "workspaces": ["apps/*", "packages/*"],
+  "scripts": {
+    "app": "npm run start -w app",
+    "site": "npm run app:web -w site && npm run dev -w site",
+    "test": "npm run test -w @app/core && npm run test -w site",
+    "types": "npm run types --workspaces --if-present"
+  }
+}

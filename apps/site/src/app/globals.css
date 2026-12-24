@@ -1,0 +1,24 @@
+:root { --serif: "Literata Variable", Georgia, serif; --sans: "Hanken Grotesk Variable", system-ui, sans-serif; --bg: #0d3236; --ink: #f4f9f7; --soft: #b5d0cd; --accent: #ff8d69; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.55 var(--sans); }
+h1 { font: 500 clamp(36px, 6vw, 64px)/1.1 var(--serif); letter-spacing: -0.015em; margin: 0; text-wrap: balance; }
+main { min-height: 100dvh; display: grid; align-content: center; gap: 20px; padding: 40px max(6vw, 20px); max-width: 820px; }
+a { color: var(--ink); text-underline-offset: 3px; }
+a:focus-visible, a.btn:focus-visible { outline: 2.5px solid var(--accent); outline-offset: 3px; }
+p { margin: 0; max-width: 60ch; color: var(--soft); }
+.brand { font: 500 21px/1.2 var(--serif); color: var(--ink); }
+.arc { width: 150px; height: 62px; }
+a.btn { justify-self: start; min-height: 48px; display: inline-flex; align-items: center; background: var(--accent); color: #2a0d03; font-weight: 600; padding: 12px 24px; border-radius: 999px; text-decoration: none; }
+p a.btn { margin-top: 4px; }
+a.btn:hover { filter: brightness(1.07); }
+a.quiet { justify-self: start; min-height: 48px; display: inline-flex; align-items: center; color: var(--ink); font-weight: 500; padding: 10px 20px; border-radius: 999px; border: 1.5px solid #6fa5a2; text-decoration: none; }
+a.quiet:hover { border-color: var(--accent); }
+body:has(main.look) { background: #ffc7b0; }
+main.look { background: #ffc7b0; color: #0d3236; align-content: start; padding-top: 48px; min-height: 100dvh; max-width: none; }
+main.look h1, main.look .brand { color: #0d3236; }
+main.look p { color: #38575a; }
+.look-label { display: grid; gap: 8px; font-weight: 600; color: #0d3236; }
+.look-label textarea { width: 100%; min-height: 180px; border: 0; border-bottom: 1.5px solid #d98f74; background: #ffece4; color: #0d3236; font: 19px/1.5 var(--serif); padding: 14px; border-radius: 5px 5px 0 0; resize: vertical; }
+.look-label textarea:focus-visible, .look-send:focus-visible { outline: 2.5px solid #c43a13; outline-offset: 3px; }
+button.look-send { justify-self: start; min-height: 48px; border: 0; background: #0d3236; color: #ffc7b0; font: 600 16px/1.2 var(--sans); padding: 12px 24px; border-radius: 999px; cursor: pointer; }
+button.look-send:disabled { opacity: 0.45; }

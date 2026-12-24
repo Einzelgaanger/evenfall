@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2026 review, 2027 plan</title>
+<meta name="description" content="Close 2026 from the evidence, then build a 2027 that fits in your week. Seven sittings, no sign-in.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/literata@5.3.1/opsz.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/hanken-grotesk@5.3.1/index.css">
+<!--
+  The 2026 review, on one page. No sign-in and no server: what people type stays in their own browser.
+  It's here because the app's own yearly review comes last (docs/BUILD_GUIDE.md, section 13). Take it down after January.
+-->
+<style>
+/* Dusk for 2026, daylight for 2027. The same in both viewer themes: the colour is the year. */
+:root{--dusk:#0d3236;--dawn:#ffc7b0;--ember:#ff8d69;--gut:max(5vw,18px);--serif:"Literata Variable",Literata,Georgia,serif;--sans:"Hanken Grotesk Variable","Hanken Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:120px}
+body{margin:0;overflow-x:clip;font:17px/1.55 var(--sans);background:var(--bg);color:var(--ink);transition:background .5s,color .5s;color-scheme:dark;
+ --bg:#0d3236;--field:#164a4f;--ink:#f4f9f7;--soft:#b5d0cd;--line:#31686d;--edge:#6fa5a2;--accent:#ff8d69;--btn:#ff8d69;--btnink:#2a0d03;--band:#12413f}
+body[data-year="2027"]{color-scheme:light;--bg:#fff;--field:#f2f5f4;--ink:#0d3236;--soft:#47676a;--line:#c9d6d4;--edge:#6b8886;--accent:#c43a13;--btn:#0d3236;--btnink:#fff;--band:#ffc7b0}
+h1,h2,h3{font-family:var(--serif);font-weight:500;line-height:1.14;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,4.6vw,54px);letter-spacing:-.015em}
+h2{font-size:clamp(25px,2.7vw,33px)}
+h3{font-size:clamp(21px,2vw,25px);line-height:1.26}
+p{margin:0;max-width:66ch}a{color:inherit}
+.wrap{padding-inline:var(--gut);max-width:calc(1160px + 2*var(--gut));margin-inline:auto}
+.help{color:var(--soft);font-size:16px;margin-top:8px}
+.small{font-size:14.5px;color:var(--soft)}
+input,textarea,select,button{font:inherit;color:inherit}
+input:not([type=range]),textarea,select{width:100%;min-height:44px;background:var(--field);border:0;border-bottom:1.5px solid var(--edge);border-radius:4px 4px 0 0;padding:9px 12px;font-size:16px}
+textarea{display:block;resize:none;overflow:hidden;font:400 17.5px/1.6 var(--serif);padding:13px 15px}
+select{appearance:none;padding-right:28px;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(-45deg,transparent 50%,currentColor 50%);background-size:6px 6px;background-position:calc(100% - 17px) 55%,calc(100% - 11px) 55%;background-repeat:no-repeat}
+select option{color:#0d3236;background:#fff}
+::placeholder{color:var(--soft);opacity:.75}
+:focus-visible{outline:2.5px solid var(--accent);outline-offset:2px}
+button{cursor:pointer;background:none;border:0;min-height:44px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:46px;padding:8px 20px;border-radius:999px;background:var(--btn);color:var(--btnink);font-weight:600;text-decoration:none;text-align:center;line-height:1.25}
+.btn:hover{filter:brightness(1.07)}.btn[disabled]{opacity:.55;cursor:default}
+.quiet{padding:6px 14px;border-radius:999px;border:1.5px solid var(--edge);font-weight:500;font-size:15px}
+.quiet:hover{border-color:var(--accent)}
+.link{padding:6px 2px;font-weight:500;font-size:15px;color:var(--soft);text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+.link:hover{color:var(--ink)}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){html{scroll-padding-top:110px}}
+</style>
+</head>
+<body data-year="2026">
+
+<style>
+.ref{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:center;background:#fff;color:#0d3236;padding:4px var(--gut);font-size:14.5px;color-scheme:light}.ref button{min-height:36px;text-decoration:underline;text-underline-offset:3px;font-weight:600}.ref label{display:flex;gap:8px;align-items:center}.ref select{width:auto;min-height:34px;padding:3px 28px 3px 10px;font-size:14.5px;background-color:#f2f5f4;border-color:#6b8886}
+.top{position:sticky;top:0;z-index:9;background:#092629;color:#f4f9f7;color-scheme:dark}
+.bar{display:flex;align-items:center;gap:14px;min-height:50px;padding-inline:var(--gut)}
+.home{font-weight:600;text-decoration:none;white-space:nowrap}
+#status{font-size:14.5px;color:#b5d0cd;margin-left:auto;text-align:right;line-height:1.25}
+#status.bad{color:#ffc7b0}
+#nav{display:flex;gap:2px;overflow-x:auto;padding-inline:calc(var(--gut) - 11px);scrollbar-width:none}
+#nav::-webkit-scrollbar{display:none}
+#nav a{flex:none;position:relative;padding:9px 11px 13px;font-size:15px;color:#b5d0cd;text-decoration:none;white-space:nowrap}
+#nav a.s::before,#nav a.s::after{content:"";position:absolute;left:11px;bottom:6px;height:2.5px;border-radius:2px;width:calc(100% - 22px);background:#24565a}
+#nav a.s::after{width:calc((100% - 22px)*var(--p,0));background:#ff8d69}
+#nav a:hover{color:#fff}#nav a[aria-current]{color:#fff;font-weight:600}
+</style>
+<style>.ref,.deeper,#reading,#argue{display:none!important}.rules .link{display:inline;min-height:0;padding:0;font-size:inherit}.talk{display:block;text-align:center;padding:26px 0 34px;font-size:15px}.keepit{display:grid;gap:14px;margin-top:26px;padding-top:22px;border-top:1px solid var(--line)}</style>
+<div class="ref"><span>Reference copy. What you type stays in this browser.</span><button type="button" data-act="fill">Fill with a made-up year</button><button type="button" data-act="wipe">Clear it</button><label>Other screens <select id="extra"><option value="">Choose</option></select></label></div>
+<div class="top">
+ <div class="bar"><a class="home" href="#overview">Year review</a><span id="status" role="status" aria-live="polite"></span></div>
+ <nav id="nav" aria-label="Sittings"></nav>
+</div>
+
+<style>
+/* overview */
+.sky{position:relative;z-index:2;color:#f4f9f7;color-scheme:dark;background:linear-gradient(#0a2a2e,#185056);--btn:#ff8d69;--btnink:#2a0d03;--soft:#c3dad7;--accent:#ff8d69}
+.intro{padding:clamp(28px,4vw,52px) var(--gut) 14px}
+.intro p{margin:16px 0 24px;max-width:48ch;color:#d9e8e6}
+.arcs svg{display:block;width:100%;overflow:visible;font:13px var(--sans)}
+.arcs path.draw{stroke-dasharray:1;animation:draw 1.1s cubic-bezier(.3,.7,.3,1) backwards}
+@keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.ground{background:var(--dawn);color:#0d3236;padding:26px var(--gut) 34px;--soft:#38575a;--line:#d98f74;--edge:#a4502f;--accent:#8f2305;--btn:#0d3236;--btnink:#fff}
+.ground p+p{margin-top:10px}
+.tonight h2{font-size:23px;margin-bottom:8px}@media(max-width:619px){.tonight{margin-top:26px}}
+.tonight .row{margin-top:14px}
+@media(min-width:620px){.ground{display:grid;grid-template-columns:calc(var(--cx,50vw) - var(--gut) + 26px) minmax(0,1fr);row-gap:26px;min-height:236px}.ground .cap{grid-column:2}.ground .tonight{grid-column:1/-1}}
+@media(min-width:1240px){.intro{position:absolute;inset:0 auto auto 0;padding-right:0;width:calc(var(--gut) + 300px)}.intro h1{font-size:48px}.intro p{max-width:none}.ground{grid-template-columns:calc(var(--lx,40vw) - var(--gut) - 26px) calc(var(--cx,60vw) - var(--lx,40vw) + 52px) minmax(0,1fr)}.ground .cap{grid-column:1}.ground .tonight{grid-column:3;grid-row:1}}
+.row{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:center}
+.sit{list-style:none;margin:0;padding:clamp(26px,4vw,52px) 0}
+.sit a{display:grid;grid-template-columns:86px minmax(0,6fr) minmax(0,5fr) 74px;gap:6px 26px;align-items:center;padding:19px 0;text-decoration:none;border-bottom:1px solid var(--line)}
+.sit li:last-child a{border:0}
+.sit a:hover h2{text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:5px}
+.sit p{color:var(--soft);font-size:16px;margin-top:4px}
+.sit .leave{color:var(--ink);margin:0}
+.sit .n{text-align:right;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.emb{width:86px;height:58px;display:block}
+@media(max-width:760px){.sit a{grid-template-columns:64px minmax(0,1fr) auto}.emb{width:64px;height:44px}.sit .leave{display:none}}
+.foot{background:var(--dusk);color:#f4f9f7;color-scheme:dark;--soft:#b5d0cd;--line:#31686d;--accent:#ff8d69;padding-block:clamp(34px,5vw,60px)}
+.foot .wrap{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:34px 56px}
+.rules{margin:18px 0 0;padding:0;list-style:none}.rules li{padding:11px 0;border-top:1px solid var(--line)}
+.srcs{margin:18px 0 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 34px}
+.srcs div{padding:12px 0;border-top:1px solid var(--line)}.srcs dt{font-weight:600}.srcs dd{margin:3px 0 0;color:var(--soft);font-size:15px;line-height:1.45}
+@media(max-width:900px){.foot .wrap{grid-template-columns:minmax(0,1fr)}}@media(max-width:600px){.srcs{grid-template-columns:minmax(0,1fr)}}
+
+/* a sitting */
+.head{background:var(--band);padding-block:clamp(26px,4vw,48px)}
+.head .wrap{display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:24px;align-items:end}
+.head p{margin-top:13px;max-width:60ch;font-size:18px}
+.head .emb{width:190px;height:128px}
+@media(max-width:700px){.head .wrap{grid-template-columns:minmax(0,1fr) 84px;align-items:start}.head .emb{width:84px;height:58px}}
+.ask{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:14px 46px;padding:clamp(26px,3vw,38px) 0;border-top:1px solid var(--line)}
+.head+.wrap>:first-child{border-top:0}
+.ask .q{align-self:start;position:sticky;top:126px}
+@media(max-width:860px){.ask{grid-template-columns:minmax(0,1fr)}.ask .q{position:static}}
+.tools{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;min-height:14px}
+.tools:empty{display:none}
+
+.follow{margin-top:14px;padding-left:18px;border-left:2px solid var(--accent)}
+.follow>p{font:500 18.5px/1.45 var(--serif);margin-bottom:9px}
+.carry{margin:0 0 12px;padding:13px 16px;background:color-mix(in srgb,var(--dawn) 14%,var(--bg));border-radius:6px;font:400 16px/1.5 var(--serif);max-width:none;white-space:pre-line}
+body[data-year="2027"] .carry{background:#ffeae1}
+.carry b{display:block;font:600 14.5px/1.4 var(--sans);margin-bottom:3px}
+.block{padding:clamp(28px,3.4vw,44px) 0;border-top:1px solid var(--line)}
+.block>.help{margin-bottom:20px}
+.note{display:flex;gap:16px;align-items:flex-start;justify-content:space-between;background:var(--dawn);color:#0d3236;border-radius:8px;padding:14px 18px;margin:0 0 22px;--soft:#38575a;--ink:#0d3236;--accent:#8f2305}
+body[data-year="2027"] .note{background:#ffeae1}
+.note p{max-width:78ch;font-size:16px}.note .link{flex:none;margin-top:-8px}
+.next{padding:clamp(26px,4vw,46px) 0 clamp(50px,7vw,90px);border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:14px 22px;align-items:center;justify-content:space-between}
+
+/* controls */
+.seg{display:inline-flex;border:1.5px solid var(--edge);border-radius:8px;overflow:hidden;max-width:100%}
+.seg button{min-width:42px;padding:6px 9px;border-left:1.5px solid var(--edge);font-size:15px;line-height:1.2}
+.seg button:first-child{border-left:0}.seg button:hover{background:var(--field)}
+.seg [aria-pressed=true]{background:var(--btn);color:var(--btnink);font-weight:600}
+.seg.wide{display:flex;flex-wrap:wrap}.seg.wide button{flex:1 1 auto;border-left:0;box-shadow:-1.5px 0 0 var(--edge),0 -1.5px 0 var(--edge)}
+.chips{display:flex;flex-wrap:wrap;gap:9px}
+.chips button{border:1.5px solid var(--edge);border-radius:999px;padding:7px 16px;font-size:15.5px}
+.chips [aria-pressed=true]{background:var(--btn);color:var(--btnink);border-color:var(--btn);font-weight:600}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:40px;margin:0;background:none;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:5px;border-radius:3px;background:linear-gradient(var(--accent),var(--accent)) 0/var(--v,50%) 100% no-repeat var(--line)}
+input[type=range]::-moz-range-track{height:5px;border-radius:3px;background:linear-gradient(var(--accent),var(--accent)) 0/var(--v,50%) 100% no-repeat var(--line)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-9.5px;border-radius:50%;background:var(--accent);border:3px solid var(--bg)}
+input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--accent);border:3px solid var(--bg)}
+input.unset::-webkit-slider-runnable-track{background:var(--line)}input.unset::-moz-range-track{background:var(--line)}
+input.unset::-webkit-slider-thumb{background:var(--bg);border:2px solid var(--soft)}input.unset::-moz-range-thumb{background:var(--bg);border:2px solid var(--soft)}
+output{font-weight:600;font-variant-numeric:tabular-nums}
+.lab{display:block;font-size:14.5px;color:var(--soft);margin-bottom:4px;font-weight:500}
+
+/* months */
+.feel{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:clamp(3px,.8vw,9px);margin:0 0 26px;max-width:760px}
+.feel div{display:grid;grid-template-rows:38px 38px auto;text-align:center;font-size:13px;color:var(--soft)}
+.feel i{display:block;border-radius:3px;background:var(--accent);align-self:end;height:calc(var(--h)*19px)}
+.feel i.lo{align-self:start;background:var(--soft)}
+.feel div::before{content:"";grid-row:1/3;grid-column:1;align-self:center;height:1.5px;background:var(--line)}
+.feel i{grid-column:1;grid-row:1}.feel i.lo{grid-row:2}.feel span{grid-row:3;padding-top:4px}
+.month{display:grid;grid-template-columns:140px minmax(0,1fr) auto;gap:8px 20px;align-items:start;padding:11px 0;border-top:1px solid var(--line)}
+.month h3{padding-top:9px}
+@media(max-width:760px){.month{grid-template-columns:minmax(0,1fr)}.month h3{padding:0}.month .seg{justify-self:start}}
+/* small tables */
+.nums{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr);gap:8px 18px;align-items:center}
+.nums b{font-size:14.5px;color:var(--soft);font-weight:500}
+.nums label{font-size:16px}
+/* projects */
+.ph,.proj>.main{display:grid;grid-template-columns:minmax(0,2.5fr) minmax(0,1.35fr) minmax(0,1.2fr) minmax(0,1.2fr) 82px 222px 62px;gap:10px;align-items:center}
+.ph{font-size:14.5px;color:var(--soft);padding-bottom:8px;font-weight:500}
+.proj{border-top:1px solid var(--line);padding:9px 0}
+.proj .pname{font-weight:600}
+.proj .lab{display:none}
+.proj .extra{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:12px 0 10px}
+.proj .extra .lab,.fate .lab{display:block}
+.plist{list-style:none;margin:0;padding:0}
+@media(max-width:1000px){.ph{display:none}.proj{padding:16px 0}.proj>.main{grid-template-columns:repeat(12,minmax(0,1fr));align-items:end}.proj .lab{display:block}.proj .f-name{grid-column:span 6}.proj .f-state,.proj .f-hours,.proj .f-start,.proj .f-end{grid-column:span 3}.proj .f-start,.proj .f-end{order:1}.proj .f-e{grid-column:span 5;order:2}.proj .f-more{grid-column:span 1;order:3}}
+@media(max-width:600px){.proj .f-name{grid-column:1/-1}.proj .f-name .lab{display:none}.proj .f-start,.proj .f-end,.proj .f-state,.proj .f-hours{grid-column:span 6}.proj:not(.open) .f-start,.proj:not(.open) .f-end{display:none}.proj .f-start,.proj .f-end{order:4}.proj .f-e{grid-column:span 9}.proj .f-more{grid-column:span 3;justify-self:end}.proj .extra{grid-template-columns:minmax(0,1fr)}}
+.sum{font:500 clamp(20px,2vw,24px)/1.4 var(--serif);max-width:none;margin:22px 0 0}
+/* areas */
+.area{display:grid;grid-template-columns:150px minmax(0,1fr) minmax(0,1fr) 64px;gap:4px 28px;align-items:center;padding:7px 0;border-top:1px solid var(--line)}
+.area h3{font-size:19px}.area .s{display:grid;grid-template-columns:minmax(0,1fr) 26px;gap:12px;align-items:center}
+.area .s .lab{grid-column:1/-1;margin:4px 0 -10px}.ah{color:var(--soft);font-size:14.5px;font-weight:500;border:0;padding-bottom:4px}@media(min-width:761px){.area .s .lab{display:none}}@media(max-width:760px){.area.ah{display:none}}
+.area .g{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}.area .g.big{color:var(--accent)}
+@media(max-width:760px){.area{grid-template-columns:minmax(0,1fr) 54px;padding:14px 0}.area .s{grid-column:1/-1}.area h3{grid-row:1}.area .g{grid-row:1;grid-column:2}}
+/* moments, lives, goals */
+.moment{padding:clamp(28px,3.4vw,44px) 0;border-top:1px solid var(--line)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 28px;margin-top:20px}.two .full{grid-column:1/-1}
+.two>div:not(.full){display:grid;grid-template-rows:subgrid;grid-row:span 2;row-gap:0;align-items:start}
+.who{padding:22px 0 26px;margin:0}.who+.who{border-top:1px solid var(--line)}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
+.two .lab,.life .lab,.goal .lab{font-size:16px;color:var(--ink);font-weight:600;margin-bottom:6px;line-height:1.35}
+.two .lab small,.life .lab small,.goal .lab small{display:block;font-weight:400;font-size:14.5px;color:var(--soft)}
+.wins{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 18px}.wins b{font-size:14.5px;font-weight:500;color:var(--soft)}
+@media(max-width:600px){.wins{grid-template-columns:minmax(0,1fr)}.wins b:nth-of-type(2){display:none}.wins input:nth-of-type(even){margin-bottom:12px}}
+.lives{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 26px}
+@media(max-width:940px){.lives{grid-template-columns:minmax(0,1fr);gap:46px}}
+.life{display:grid;grid-row:span 7;grid-template-rows:subgrid;row-gap:20px;align-items:start;border-top:6px solid var(--dusk);padding-top:16px}@media(max-width:940px){.life{grid-row:auto;grid-template-rows:none}}
+.life .t{font:500 24px/1.25 var(--serif);padding:4px 0;background:none}
+.life .g{display:grid;grid-template-columns:minmax(0,1fr) 22px;gap:0 10px;align-items:center;font-size:15px}.life .g span{grid-column:1/-1;margin-bottom:-9px}
+.side{display:grid;grid-template-columns:minmax(0,1.1fr) repeat(3,minmax(0,1fr));gap:13px 20px;align-items:center;font-size:15.5px}
+.side .h{font-weight:600;line-height:1.25}.side .b{height:22px;background:var(--field);border-radius:3px;position:relative}
+.side .b i{position:absolute;inset:0 auto 0 0;width:calc(var(--w)*10%);background:var(--dusk);border-radius:3px}
+.side .b.top i{background:#c43a13}.side .b em{position:absolute;left:calc(var(--w)*10% + 6px);top:0;font:600 14px/22px var(--sans)}.side .b.in em{left:auto;right:calc(100% - var(--w)*10% + 7px);color:#fff}
+@media(max-width:600px){.side{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 12px;font-size:14.5px}.side .rowname{grid-column:1/-1;margin-top:8px}.side .corner{display:none}}
+/* the week */
+.week{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px 18px;align-items:end}
+@media(max-width:860px){.week{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.meter{margin-top:24px;position:sticky;bottom:0;z-index:4;background:var(--bg);padding:14px 0;border-top:1.5px solid var(--ink)}
+.meter .track{height:18px;background:var(--field);border-radius:4px;position:relative;margin-top:9px;overflow:hidden}
+.meter .track i{position:absolute;inset:0 auto 0 0;background:var(--dusk)}.meter .track i.over{background:#e2572e}
+.meter .track u{position:absolute;top:0;bottom:0;width:2.5px;background:var(--ink)}.meter .track{overflow:visible}.meter .track i{border-radius:4px}.meter .track u.soft{top:-6px;bottom:-6px;background:var(--accent)}.meter .small{margin-top:9px}
+.fate{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,4.2fr) minmax(0,4fr);gap:8px 20px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.fate b{display:block}.fate .inl{display:grid;grid-template-columns:auto 92px;gap:10px;align-items:center;justify-content:start}
+@media(max-width:860px){.fate{grid-template-columns:minmax(0,1fr);padding:18px 0}}
+.goal{border-top:6px solid var(--dusk);padding-top:18px;margin-top:34px}.goal:first-of-type{margin-top:0}
+.goal .big textarea{font:500 23px/1.35 var(--serif)}
+.quarters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}@media(max-width:860px){.quarters{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:480px){.quarters{grid-template-columns:minmax(0,1fr)}}
+.hint{color:var(--accent);font-size:15.5px;margin-top:8px}
+.fc{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,4fr) 54px 74px;gap:6px 20px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.fc textarea{font-size:16.5px;padding:9px 12px}.fc output{font-size:19px;text-align:right}
+@media(max-width:760px){.fc{grid-template-columns:minmax(0,1fr) 54px}.fc .txt{grid-column:1/-1}.fc .rm{grid-column:1/-1;justify-self:start}}
+.person{display:grid;grid-template-columns:minmax(0,3fr) auto minmax(0,5fr) 70px;gap:8px 14px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+@media(max-width:760px){.person{grid-template-columns:minmax(0,1fr)}}
+/* what Claude wrote back */
+.read{display:grid;gap:26px;margin-top:22px}.read h3{margin-bottom:6px}.read blockquote{margin:8px 0 0;padding-left:16px;border-left:2px solid var(--accent);font:italic 16.5px/1.5 var(--serif)}
+.read .pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 44px}@media(max-width:760px){.read .pair{grid-template-columns:minmax(0,1fr)}}
+.read .last{font:500 clamp(22px,2.4vw,29px)/1.35 var(--serif);border-top:1px solid var(--line);padding-top:22px;max-width:none}
+/* one page */
+.sheet{padding:clamp(28px,4vw,52px) 0}
+.sheet .main1{font:500 clamp(28px,3.8vw,46px)/1.18 var(--serif);max-width:24ch;text-wrap:balance}
+.sheet .g3{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:28px;margin:34px 0}
+.sheet .g3>div{border-top:6px solid var(--dusk);padding-top:13px}.sheet .g3 p{margin-top:9px;font-size:16px}
+.sheet dl{display:grid;grid-template-columns:210px minmax(0,1fr);gap:0;margin:0}.sheet dt,.sheet dd{border-top:1px solid var(--line);padding:13px 0;margin:0}.sheet dt{font-weight:600}.sheet dd{font-family:var(--serif);white-space:pre-line}
+@media(max-width:600px){.sheet dl{grid-template-columns:minmax(0,1fr)}.sheet dd{border:0;padding-top:0}}
+.empty{color:var(--soft)}
+#toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:20;background:#092629;color:#f4f9f7;border-radius:999px;padding:11px 20px;font-size:15.5px;max-width:92vw;display:flex;gap:14px;align-items:center}
+#toast button{min-height:0;text-decoration:underline;font-weight:600}
+.loading .waits{opacity:.45}
+/* screens around the review: landing, sign in, welcome, one question at a time, the page friends see, support */
+.solo{min-height:calc(100vh - 60px);display:grid;align-content:center;padding:clamp(36px,7vw,90px) var(--gut)}
+.solo>*{width:100%;max-width:620px;margin-inline:auto}.solo h1{font-size:clamp(32px,4.4vw,48px)}.solo p.lead{margin:14px 0 26px;font-size:18px}
+.solo .stack{display:grid;gap:18px}.solo .steps{display:flex;gap:7px;margin-bottom:26px}.solo .steps i{height:3px;flex:1;border-radius:2px;background:var(--line)}.solo .steps i.on{background:var(--accent)}
+.solo .code{font:600 30px/1 var(--sans);letter-spacing:.42em;text-align:center;padding:14px 0 14px .42em;font-variant-numeric:tabular-nums}
+.solo .or{display:flex;gap:14px;align-items:center;color:var(--soft);font-size:14.5px}.solo .or::before,.solo .or::after{content:"";flex:1;height:1px;background:var(--line)}
+.focus{min-height:calc(100vh - 130px);display:grid;grid-template-rows:1fr auto}.focus .mid{display:grid;align-content:center;padding:36px var(--gut)}.focus .mid>*{width:100%;max-width:720px;margin-inline:auto}
+.focus h2{font-size:clamp(27px,3.6vw,40px)}.focus .bar2{position:sticky;bottom:0;background:var(--band);display:flex;justify-content:space-between;align-items:center;gap:14px;padding:10px var(--gut)}
+.dawn{background:var(--dawn);color:#0d3236;color-scheme:light;--bg:#ffc7b0;--ink:#0d3236;--soft:#38575a;--line:#d98f74;--edge:#a4502f;--accent:#8f2305;--btn:#0d3236;--btnink:#fff;--field:#ffe3d8}
+.leaves{list-style:none;margin:26px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:0 44px}.leaves li{padding:15px 0;border-top:1px solid var(--line)}.leaves b{display:block}
+.help3{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:26px 44px;margin-top:22px}.help3 h3{font-size:20px;margin-bottom:6px}
+.lines{list-style:none;margin:20px 0;padding:0}.lines li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 18px;padding:13px 0;border-top:1px solid var(--line)}.lines a{font-weight:600;font-size:19px;white-space:nowrap}
+</style>
+<main id="view" tabindex="-1" style="outline:0"></main>
+<div id="toast" role="status" hidden></div>
+
+<script>
+{
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const has=v=>typeof v==='string'?v.trim()!=='':v!=null&&v!==false;
+const clone=o=>JSON.parse(JSON.stringify(o??{}));
+const isObj=o=>o&&typeof o==='object'&&!Array.isArray(o);
+const merge=(a,b)=>{const o={...a};for(const k in b)o[k]=isObj(b[k])&&isObj(o[k])?merge(o[k],b[k]):b[k];return o};
+const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'],MK=MONTHS.map((_,i)=>String(i+1).padStart(2,'0'));
+const one=(n,s,p)=>n+' '+(n===1?s:p||s+'s');
+
+/* ---------- the words ---------- */
+const SIT=[
+ {id:'gather',n:'Gather',y:2026,does:'Rebuild the year from your calendar, photos and statements before you judge any of it.',leave:'A month-by-month record and the real numbers',lead:'Memory keeps the last few weeks and the loudest days. Start with what it gives you, then check it against the record.'},
+ {id:'ledger',n:'Ledger',y:2026,does:'List everything you were carrying, and where your hours went.',leave:'What’s open, what’s finished, and which part of life got shortchanged',lead:'Everything you were carrying this year on one page: a job, a course, people you look after, projects, promises. Paid, unpaid, half-started and still in your head.'},
+ {id:'replays',n:'Replays',y:2026,does:'Play back three moments slowly: a good one, a bad one and a decision.',leave:'Lessons you can point to, with dates on them',lead:'Pick three moments with a date: a meeting, a message, a night. “I got better at communicating” is a theme. “The call on 12 August” is a moment.'},
+ {id:'under-the-year',d:'under',n:'Under the year',y:2026,does:'The questions that don’t fit on a CV.',leave:'What kept coming back, who to thank, what to put down',lead:'No scores here. Answer the ones that pull at you, skip the ones that don’t, and come back later for the ones you skipped on purpose.'},
+ {id:'mirror',n:'Mirror',y:2026,does:'What three people say about your year, and what shows up across everything you’ve written.',leave:'A view of you that isn’t yours',lead:'So far you’ve been the only witness. Bring in some others.'},
+ {id:'three-2027s',d:'paths',n:'Three 2027s',y:2027,does:'Live in three versions of next year on paper before you pick one.',leave:'One sentence that says what 2027 is for',lead:'Before you choose, spend a page inside each one. Describe an ordinary Tuesday, because ordinary Tuesdays are most of what you’d be signing up for.'},
+ {id:'commit',n:'Commit',y:2027,does:'Fit the plan to your real week, then try to break it.',leave:'Up to three goals, a rule for new ideas, and forecasts you’ll be scored on',lead:'A plan is a claim about your week. Check it against the hours before you fall in love with it.'}];
+const Q={
+gather:{
+ recall:['What was 2026?','Two minutes, nothing open, first things first. You’ll compare this with the evidence later.'],
+ wrong:['Which number would you have got wrong if you hadn’t looked?',''],
+ missed:['What did the evidence show that your first answer left out?',''],
+ relive:['Which month would you live again exactly as it was? Which one would you not?','What was in each of them?']},
+ledger:{
+ finished:['Look at the ones you finished. What did they have that the others didn’t?','A deadline, someone waiting, a smaller shape, money, a partner.'],
+ starts:['What was going on just before you started each of the new ones?','Go by dates. Look for something that had turned slow, dull or stuck that week.'],
+ relief:['Which two would you be relieved to have taken off you?',''],
+ talk:['Which one do you talk about more than you work on?',''],
+ busy:['Where were you busy without moving anything?','Name the weeks.'],
+ spend:['What was the best money you spent this year, and the worst? What about hours?',''],
+ offlist:['What fed you this year that isn’t on the list? What drained you that isn’t on it?',''],
+ gap:['Look at the widest gap. What got the time instead?',''],
+ domino:['Which one area, if it went up two points, would pull the others up with it?','']},
+replays:{thread:['Read the three back. What shows up in more than one?','']},
+under:{
+ most:['When were you most yourself this year?','Where were you, who was there, what were you doing?'],
+ cv:['What are you proud of that would never go on a CV?',''],
+ cost:['Which lesson cost you the most?','Money, time, sleep, a friendship.'],
+ pretend:['What did you pretend not to know?',''],
+ approval:['Whose approval were you working for? What did it cost you?',''],
+ yes:['What did you say yes to when you meant no?',''],
+ sad:['What ended, or never got to happen, that you haven’t let yourself be sad about?',''],
+ letdown:['Who did you let down?','What would you say to them, and when will you say it?'],
+ angry:['What are you still angry about?','You don’t have to forgive anyone here. Say what it would take to put it down, if you want to.'],
+ again:['What kept coming back all year, whatever you did?','A habit, a feeling, a kind of argument. Describe the last time: where you were, and what happened in the hour before.'],
+ older:['What are you still doing because an older version of you needed it?',''],
+ declare:['What are you declaring finished, even though it isn’t?','Write it here and it’s off the list.'],
+ thanks:['Who carried you this year?','Write to one of them here, then send it.'],
+ title:['If 2026 were a chapter, what would it be called?','']},
+mirror:{
+ room:['Which room were you not in this year that you want to be in next year?','What would you bring to it?'],
+ right:['What did that reading get right? What did it get wrong?','You’re the authority here. A wrong guess about you is useful too.']},
+paths:{
+ lean:['Read the three Tuesdays again. Which one made you lean in? Which one made you tired?',''],
+ nobody:['If nobody would ever find out which one you chose, which would you choose?',''],
+ free:['If money were handled and nobody were watching, what would you do with 2027?',''],
+ together:['Which of these can live in the same year, and which can’t?',''],
+ mainly:['In one sentence, what is 2027 mainly for?',''],
+ out:['What does that sentence rule out?','']},
+commit:{
+ changing:['What are you changing because of that?',''],
+ trade:['What will you not trade for any of this?','Sleep, a Sunday, a person, your word.'],
+ rule:['What has to be true before you start anything new in 2027?','One in, one out. Or: it waits on a list for 14 days first. Write a rule you’d actually keep.'],
+ badly:['It’s 31 December 2027 and it went badly. What happened?','Write it as history, in the past tense, with months in it.'],
+ sign:['What was the first sign? What will you do when you see it?',''],
+ letter:['Write to yourself on 31 December 2027.','Tell them what you’re afraid of tonight, what you hope they held on to, and what you want them to forgive.'],
+ line:['One line to carry','Something you could say out loud when you’re about to say yes to the wrong thing.'],
+ witness:['Who will ask you about this in March?','Name one person, then tell them.']}};
+const SOURCES=['Calendar','Camera roll','Bank and mobile money statements','Messages','Sent email','Notes app','Maps timeline','School or work records'];
+const NUMS=[['save','Savings'],['debt','Debt'],['income','Income in a normal month'],['done','Things finished'],['books','Books finished'],['sleep','Sleep on a normal night'],['move','Days of exercise in a normal week'],['fit','One fitness mark: a time, a weight, a count'],['screen','Phone screen time a day']];
+const AREAS=[['family','Family'],['love','Love'],['friends','Friends'],['body','Body'],['rest','Rest'],['work','Work'],['money','Money'],['learn','Learning'],['faith','Faith or meaning'],['give','Giving back'],['fun','Fun']];
+const KINDS=['A job','A business','School or a course','Children','Someone you look after','A home or land','A role in a community or place of worship','A side project','A health goal','An application or a move','A promise you made'];
+const STATE=[['running','Running'],['stalled','Stalled'],['idea','Still an idea'],['finished','Finished'],['stopped','Stopped']];
+const MOMENTS=[['1','One that went well',''],['2','One that went badly','third'],['3','One decision you keep going back to','Judge the call by what you knew at the time. Judge the result separately.']];
+const MF=[['title','The moment','What, where, when'],['expect','What did you expect to happen?',''],['happened','What happened?','Only what a camera would have caught.'],['knew','What did you know at the time, and what were you guessing?',''],['diff','What made the difference?',''],['next','What will you do the same next time, and what will you do differently?','']];
+const GAUGE=[['g1','I have what it takes: time, money, skills, people'],['g2','I want it'],['g3','I believe I’d pull it off'],['g4','It fits who I am']];
+const LF=[['tuesday','An ordinary Tuesday in October 2027','From waking up to going to bed'],['give','What you’d have to give up',''],['must','What would have to be true first',''],['deadline','The first real deadline',''],['test','A test you could run in January','Small enough for a weekend: a call with someone living it, one application, one trial day']];
+const WEEK=[['sleep','Sleep, hours a night',7],['living','Meals, chores, getting around, hours a day',7],['people','People you love, hours a week',1],['body','Your body, hours a week',1],['rest','Rest and doing nothing, hours a week',1]];
+const FATE=[['keep','Keep'],['park','Park'],['hand','Hand over'],['end','End']];
+const FN={park:'Look at it again when…',hand:'Who takes it, and by when?',end:'Who needs to be told?'};
+const CHECK=[['mar','31 March 2027','2027-03-31'],['jun','30 June 2027','2027-06-30'],['sep','30 September 2027','2027-09-30'],['dec','31 December 2027','2027-12-31']];
+const CF=[['moved','What moved?'],['instead','What did you do instead of the plan?'],['fresh','What did you start that wasn’t in it?'],['drop','What will you drop to make room?']];
+const PACKS=[
+ ['loss','Someone died',[['What do you want to remember about them from this year?',''],['Who or what helped, and what do you wish people would stop saying?',''],['Which days next year will be hard, and what would you like to do on them?','A birthday, a holiday, the date itself.']]],
+ ['love','Love began, changed or ended',[['What did this year show you about how you love someone?',''],['What did you stop asking for?',''],['What do you want to be different a year from now, and which part of that is yours?','']]],
+ ['child','I’m raising a child',[['Which moment with them do you want to keep exactly as it was?',''],['When did you run out of patience, and what had that day been like?',''],['What do you hope they remember about you from this year?','']]],
+ ['care','I looked after someone',[['What did you give up to do it, and who knows that?',''],['What could someone else do, even badly?',''],['Who looks after you?','']]],
+ ['study','I was studying',[['What did you learn that you’d have chosen to learn anyway?',''],['Which week did you nearly stop, and what got you through it?',''],['Who did you learn most from, in class or out of it?','']]],
+ ['work','Work changed',[['Which day would you show someone to explain what you do well?',''],['What did the change cost you that nobody sees?',''],['What would you need to see by June to know you’re in the right place?','']]],
+ ['move','I moved',[['What do you miss that you didn’t expect to miss?',''],['Who do you know now that you didn’t know a year ago?',''],['What would make the new place feel like yours?','']]],
+ ['health','Health got in the way',[['What did your body need this year that it didn’t get?',''],['Who turned up, and what did they do?',''],['What would you tell someone in their first week of what you went through?','']]],
+ ['money','Money was tight',[['Which month was the tightest, and what got you through it?',''],['What did you say no to, and what did that cost you?',''],['Who can you be honest with about money?','']]],
+ ['faith','Faith is a big part of my life',[['When did you feel closest to it this year, and when furthest away?',''],['What did you ask for, and what came instead?',''],['If you lived what you believe on an ordinary Tuesday next year, what would someone see you do?','']]]];
+const MSG='Hey, I’m closing off my 2026 properly and I want an outside view, not just mine. Three questions, and honest beats nice:\n\n1. When did you see me at my best this year?\n2. What do I do that gets in my own way?\n3. What should I do less of in 2027?\n\nA voice note is fine.';
+const SRC=[
+ ['Evidence before opinions','YearCompass opens the same way: go through last year’s calendar week by week before you answer anything.','https://www.yearcompass.com/','YearCompass'],
+ ['What mattered against what it got','Adapted from the Valued Living Questionnaire, which rates ten areas of life for importance and for how consistently you lived them.','https://contextualscience.org/files/VLQ%20manuscript%20Wilson%20Sandoz%20et%20al.pdf','Wilson and others, 2010'],
+ ['Replays','After-action reviews. Across 46 samples, debriefs improved performance by about 25% on average. They stick to specific events.','https://pubmed.ncbi.nlm.nih.gov/23516804/','Tannenbaum and Cerasoli, 2013'],
+ ['Asking three people','The same review lists four essentials of a debrief. One is having more than one source, so your account can’t be the only one.','https://cebma.org/assets/Uploads/Tannenbaum-Cerasoli.pdf','Tannenbaum and Cerasoli, 2013'],
+ ['Questions that ask what, not why','Asking why can cloud what you know about yourself and stir up upset. Asking what keeps you on things you can use.','https://ideas.ted.com/the-right-way-to-be-introspective-yes-theres-a-wrong-way','Tasha Eurich'],
+ ['The hard one, in the third person','People who stepped back like this while going over bad memories reacted less, emotionally and physically.','https://pmc.ncbi.nlm.nih.gov/articles/PMC2881638','Ayduk and Kross, 2010'],
+ ['Three 2027s','The Odyssey Plan from Stanford’s Designing Your Life course: three different futures, each rated on resources, liking, confidence and coherence.','https://careerhub.ufl.edu/resources/life-design-odyssey-plan-guide/','Burnett and Evans'],
+ ['Picking between goals that compete','Students acted less on the goals that conflicted with each other, and spent more time thinking about them.','https://pubmed.ncbi.nlm.nih.gov/3397863/','Emmons and King, 1988'],
+ ['Goals phrased as something to do','A year after making New Year’s resolutions, 58.9% of people with goals like this counted themselves successful, against 47.1% of people trying to avoid something.','https://doi.org/10.1371/journal.pone.0234097','Oscarsson and others, 2020'],
+ ['If this happens, I will','Across 94 tests, plans in this form had a medium to large effect on reaching goals.','https://doi.org/10.1016/S0065-2601(06)38002-1','Gollwitzer and Sheeran, 2006'],
+ ['It went badly: what happened?','A pre-mortem. Imagining that something has already happened made people 30% better at naming the reasons.','https://hbr.org/2007/09/performing-a-project-premortem','Gary Klein, 2007'],
+ ['Forecasts with a score','In a four-year forecasting tournament, under an hour of probability training improved accuracy by 6 to 11%. You only find out by keeping score.','https://www.cambridge.org/core/product/123EB18425391D05FA6581FDBB3F309F/core-reader','Chang and others, 2016'],
+ ['Check-ins','Across 138 studies and 19,951 people, being prompted to track progress made goals more likely to be reached, more so when it was written down or reported.','https://www.apa.org/news/press/releases/2015/10/progress-goals','Harkin and others, 2016']];
+
+/* ---------- every number on the page: the same code as lib/calc.ts in the guide ---------- */
+const CALC=(()=>{
+// lib/calc.ts
+// Every number and computed sentence on the site comes from this file.
+// No React, no storage, and no reading the clock: pass dates in, so tests can too.
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+const sum = (xs) => xs.reduce((a, b) => a + b, 0);
+const mean = (xs) => sum(xs) / xs.length;
+const named = (t) => t.name.trim() !== "";
+const trim1 = (n) => String(Number(n.toFixed(1))); // 45 -> "45", 4.50 -> "4.5"
+const ten = (n) => (Math.round(n / 10) * 10).toLocaleString("en-GB"); // 654 -> "650"
+const list = (xs) => (xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`);
+/* ---- dates ---- */
+// October to December: close this year. Any other month: close last year.
+const defaultPastYear = (today) => (today.getMonth() >= 9 ? today.getFullYear() : today.getFullYear() - 1);
+// Evenings left in the year being closed, counting tonight. 0 outside December.
+const eveningsLeft = (today, past) => today.getFullYear() === past && today.getMonth() === 11 ? 32 - today.getDate() : 0;
+const checkInDates = (next) => [`${next}-03-31`, `${next}-06-30`, `${next}-09-30`, `${next}-12-31`];
+/* ---- the ledger ---- */
+const isOpen = (t) => !t.end && t.state !== "finished" && t.state !== "stopped";
+function ledger(things) {
+    const all = things.filter(named);
+    const open = all.filter(isOpen);
+    const started = all.filter((t) => t.start !== null && t.start !== "before");
+    const timed = open.filter((t) => (t.hours ?? 0) > 0);
+    return {
+        listed: all.length,
+        open: open.length,
+        started: started.length,
+        finished: started.filter((t) => t.state === "finished").length, // of the ones started this year
+        fresh: started.filter(isOpen).length, // started this year and still open: the bright arcs
+        timed: timed.length,
+        hours: sum(timed.map((t) => t.hours)),
+    };
+}
+function ledgerSentence(things, past) {
+    const s = ledger(things);
+    if (!s.listed)
+        return "";
+    const out = [`${s.open} still open.`];
+    if (s.started)
+        out.push(`You started ${s.started} in ${past} and finished ${s.finished || "none"} of those.`);
+    if (s.timed === 1)
+        out.push(`The one you’ve put hours on takes ${trim1(s.hours)} a week.`);
+    if (s.timed > 1)
+        out.push(`The ${s.timed} you’ve put hours on take ${trim1(s.hours)} a week.`);
+    return out.join(" ");
+}
+// Which part of the year it covered, as fractions of 12 months. Null when we can't tell.
+function span(t) {
+    if (t.start === null)
+        return null;
+    const from = t.start === "before" ? 0 : (Number(t.start) - 1) / 12;
+    const to = t.end ? Number(t.end) / 12 : isOpen(t) ? 1 : null; // over, but no end month given
+    return to !== null && to > from ? [from, to] : null;
+}
+// Hours over the whole year, split by what each thing did to you.
+function yearHours(things) {
+    const out = { drained: 0, fed: 0, neither: 0, counted: 0, leftOut: 0 };
+    for (const t of things.filter(named)) {
+        if (!t.hours)
+            continue;
+        const s = span(t);
+        if (!s || t.feel === null) {
+            out.leftOut++;
+            continue;
+        }
+        const h = t.hours * 52 * (s[1] - s[0]);
+        out[t.feel < 0 ? "drained" : t.feel > 0 ? "fed" : "neither"] += h;
+        out.counted++;
+    }
+    return out;
+}
+function yearHoursSentence(things, past) {
+    const y = yearHours(things);
+    if (y.counted < 3)
+        return "";
+    const left = y.leftOut ? ` ${y.leftOut} left out, because a month or a rating is missing.` : "";
+    return `At that pace, about ${ten(y.fed)} hours of ${past} went to things that fed you and about ${ten(y.drained)} to things that drained you.${left}`;
+}
+/* ---- months ---- */
+function monthsSentence(feel) {
+    const rated = feel.flatMap((v, i) => (v === null ? [] : [{ v, name: MONTHS[i] }]));
+    if (rated.length < 6)
+        return "";
+    const top = Math.max(...rated.map((m) => m.v)), low = Math.min(...rated.map((m) => m.v));
+    if (top === low)
+        return "Every month felt about the same.";
+    const at = (v) => rated.filter((m) => m.v === v).map((m) => m.name);
+    const say = (ms, one, many, tie) => ms.length === 1 ? `${one} ${ms[0]}.` : ms.length <= 3 ? `${many} ${list(ms)}.` : `${ms.length} months tie for ${tie}.`;
+    return `${say(at(top), "Your best month was", "Your best months were", "best")} ${say(at(low), "The hardest was", "The hardest were", "hardest")}`;
+}
+/* ---- areas of life ---- */
+// Widest shortfall first. When two tie, the one that matters more comes first.
+const gaps = (areas) => areas
+    .filter((a) => a.matters !== null && a.got !== null)
+    .map((a) => ({ ...a, gap: a.got - a.matters }))
+    .sort((x, y) => x.gap - y.gap || y.matters - x.matters);
+const widest = (areas) => {
+    const g = gaps(areas)[0];
+    return g && g.gap < 0 ? g : null;
+};
+const gapLabel = (gap) => (gap === 0 ? "even" : (gap > 0 ? "+" : "−") + Math.abs(gap)); // mark it from −3 down
+/* ---- next year's week ---- */
+function weekLeft(w) {
+    if (Object.values(w).every((v) => v === null))
+        return null;
+    return 168 - 7 * ((w.sleep ?? 0) + (w.living ?? 0)) - (w.people ?? 0) - (w.body ?? 0) - (w.rest ?? 0);
+}
+const COMFORT = 0.8; // our rule of thumb, not a finding: keep a fifth spare for the weeks that go wrong
+function plan(w, things) {
+    const left = weekLeft(w);
+    const open = things.filter((t) => named(t) && isOpen(t));
+    const kept = open.filter((t) => t.fate === "keep");
+    const hours = sum(kept.map((t) => t.fateHours ?? 0));
+    const state = left === null ? "no-week" : hours > left ? "over" : hours > left * COMFORT ? "tight" : "fits";
+    return { left, comfortable: left === null ? null : Math.max(0, left * COMFORT), hours, kept: kept.length, undecided: open.filter((t) => !t.fate).length, state };
+}
+function planSentence(w, things) {
+    const p = plan(w, things);
+    const kept = `${p.kept} kept, ${trim1(p.hours)} hours a week`;
+    const rest = p.undecided ? ` ${p.undecided} still to decide.` : "";
+    if (p.left === null)
+        return `${kept}.${rest}`;
+    if (p.state === "over")
+        return `${kept} against the ${trim1(p.left)} you have. ${trim1(p.hours - p.left)} over, so something has to move.${rest}`;
+    if (p.state === "tight")
+        return `${kept} of the ${trim1(p.left)} you have. It fits, with ${trim1(p.left - p.hours)} spare for a bad week.${rest}`;
+    return `${kept} of the ${trim1(p.left)} you have.${rest}`;
+}
+/* ---- goals and forecasts ---- */
+// A goal written as something to avoid. Only ever a hint: never block on it.
+const isAvoiding = (goal) => /^(i will |i’ll |i'll )?(stop|quit|avoid|not |never|no more|don[’']?t|do not|less |cut (out|down|back))/i.test(goal.trim());
+const withChance = (f) => f.filter((x) => x.chance !== null);
+// How many should come true, by the person's own numbers.
+const expected = (f) => sum(withChance(f).map((x) => x.chance)) / 100;
+function score(f) {
+    const done = withChance(f).filter((x) => x.outcome !== null);
+    if (!done.length)
+        return null;
+    const p = done.map((x) => x.chance / 100), o = done.map((x) => (x.outcome === "yes" ? 1 : 0));
+    const said = mean(p), happened = mean(o);
+    return { n: done.length, brier: mean(p.map((x, i) => (x - o[i]) ** 2)), said, happened, lean: said - happened };
+}
+function scoreSentence(f) {
+    const s = score(f);
+    if (!s)
+        return "";
+    const base = `Your Brier score is ${s.brier.toFixed(2)} over ${s.n} forecast${s.n === 1 ? "" : "s"}. Zero is perfect, and saying 50% to everything scores 0.25.`;
+    if (s.n < 5 || Math.abs(s.lean) < 0.1)
+        return base;
+    const pc = (x) => `${Math.round(x * 100)}%`;
+    return `${base} You said ${pc(s.said)} on average and ${pc(s.happened)} came true, so you lean ${s.lean > 0 ? "hopeful" : "cautious"}.`;
+}
+return{ledger,ledgerSentence,yearHoursSentence,monthsSentence,widest,gapLabel,weekLeft,plan,planSentence,isAvoiding,expected,scoreSentence,eveningsLeft,isOpen,trim1,COMFORT}})();
+const ARCS=(()=>{const isOpen=CALC.isOpen;
+// lib/arcs.ts
+// The half-circle picture. January is on the left, December on the right, one arc per thing in the ledger.
+// Pure: give it a width and the things, get back shapes to draw. The component only turns these into SVG.
+
+const SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const ARC = { fresh: "#ff8d69", carried: "#ffd9ca", over: "#6fa5a2", empty: "#2f666b" };
+function layout(measured, viewport, things, feel) {
+    const width = Math.max(measured, 280); // a page that's still loading can measure 0 or 1
+    const wide = viewport >= 1240; // the intro text sits to the left of the picture
+    const mid = width >= 620; // names fit
+    const R = wide ? Math.min(width * 0.33, 470) : Math.min(width / 2 - (mid ? 44 : 39), 400);
+    const cx = wide ? width - R - Math.max(width * 0.05, 40) : width / 2;
+    const height = R + (mid ? 34 : 26); // the flat edge of the half circle is the bottom of the drawing
+    const rim = R - (mid ? 26 : 15); // the outermost arc
+    const inner = wide ? 92 : mid ? 60 : 46; // room for the number in the middle
+    // A point at radius r, f of the way through the year (0 = 1 January, 1 = 31 December).
+    const X = (r, f) => cx - r * Math.cos(Math.PI * f);
+    const Y = (r, f) => height - r * Math.sin(Math.PI * f);
+    const path = (r, a, b) => `M${X(r, a).toFixed(1)} ${Y(r, a).toFixed(1)}A${r.toFixed(1)} ${r.toFixed(1)} 0 0 1 ${X(r, b).toFixed(1)} ${Y(r, b).toFixed(1)}`;
+    const from = (t) => (t.start === "before" || t.start === null ? 0 : (Number(t.start) - 0.9) / 12);
+    const rows = things
+        .filter((t) => t.name.trim())
+        .map((t) => ({ t, a: from(t), b: t.end ? Number(t.end) / 12 : 1 }))
+        .sort((p, q) => q.a - p.a || q.b - p.b); // latest start outside, so names have room on the left
+    const pitch = Math.min((rim - inner) / Math.max(rows.length, 9), mid ? 18 : 9);
+    const stroke = Math.max(2.5, pitch * 0.6);
+    const names = mid && pitch >= 12.5;
+    const arcs = rows.map(({ t, a, b }, i) => {
+        const r = rim - i * pitch - stroke / 2;
+        const end = Math.max(b, a + 0.012); // never shorter than a dot
+        const early = a <= 0.22; // starts too far left for its name to fit before it
+        const stop = a - 9 / (Math.PI * r);
+        return {
+            id: t.id,
+            name: t.name,
+            d: path(r, a, end),
+            width: t.start === null ? stroke * 0.34 : stroke, // thin until it has a start month
+            colour: !isOpen(t) ? ARC.over : t.start === "before" || t.start === null ? ARC.carried : ARC.fresh,
+            dot: t.state === "finished" ? { x: X(r, end), y: Y(r, end), r: stroke * 0.75 } : null,
+            along: names && !early ? path(r - 4.5, Math.max(0, stop - 0.5), stop) : null,
+            below: names && early ? { x: cx - r - 4.5, y: height + 13 } : null,
+        };
+    });
+    const months = SHORT.map((label, i) => {
+        const f = (i + 0.5) / 12, out = R + (mid ? 9 : 6), r0 = rim + (mid ? 9 : 6), v = feel[i];
+        const len = v === null ? 0 : 2 + (v + 2) * (mid ? 3 : 1.8); // a longer ray is a better month
+        return {
+            label,
+            x: X(out, f), y: Y(out, f) + 4,
+            anchor: i < 5 ? "end" : i > 6 ? "start" : "middle",
+            ray: v === null
+                ? { dot: true, x: X(r0 + 2, f), y: Y(r0 + 2, f) }
+                : { dot: false, x1: X(r0, f), y1: Y(r0, f), x2: X(r0 + len, f), y2: Y(r0 + len, f), colour: v > 0 ? "#ffc7b0" : "#8fbdb9" },
+        };
+    });
+    return { width, height, cx, R, arcs, months, rings: rows.length ? [] : Array.from({ length: 9 }, (_, i) => path(rim - i * pitch, 0, 1)) };
+}
+return{layout}})();
+
+/* ---------- a made-up year, to show every screen full ---------- */
+/* A made-up person. Nobody real. */
+const SAMPLE={
+meta:{name:'Zawadi'},
+gather:{
+ recall:'Busy. The diploma, the cakes, the wedding. I ran the half marathon. I feel like I was tired most of it and I’m not sure where the middle went.',
+ src:{s0:true,s1:true,s2:true,s3:true},
+ months:{
+  '01':{t:'Started the diploma. First assignment handed in at 2am.',e:0},
+  '02':{t:'First driving lesson. Stalled eleven times on the hill.',e:1},
+  '03':{t:'Sold my first cake to someone who isn’t family. The oven broke the week after.',e:-1},
+  '04':{t:'Quiet. Signed up for Spanish because a friend did.',e:0},
+  '05':{t:'Began running with people from school.',e:1},
+  '06':{t:'Passed my driving test. Drove Mum to the lake and back.',e:2},
+  '07':{t:'Wedding committee. Three meetings a week.',e:0},
+  '08':{t:'Set up the online shop, took the photos, didn’t open it.',e:-1},
+  '09':{t:'Ran the half marathon in 2:21. Dad at the finish line.',e:2},
+  '10':{t:'The wedding. I was ill for nine days afterwards.',e:-2},
+  '11':{t:'Missed two diploma papers. Talked about starting a podcast.',e:0},
+  '12':{t:'School closed. Six cake orders for the holidays.',e:1}},
+ nums:{save:{a:'18,000',b:'41,000'},debt:{a:'60,000',b:'35,000'},done:{b:'3'},books:{b:'4'},sleep:{a:'7h?',b:'5h 40m'},move:{a:'0',b:'2'},fit:{a:'Couldn’t run 2 km',b:'21 km in 2:21'},screen:{a:'3h?',b:'4h 10m'}},
+ wrong:'Sleep. I would have said six and a half hours.',
+ missed:'How good June was. I’d forgotten the whole month. I also didn’t mention Dad at all, and he’s in four of the photos I kept.',
+ relive:'June, for the drive to the lake. Not October. I said yes to everything for the wedding and paid for it in bed.'},
+ledger:{
+ projects:{
+  teach:{o:1,name:'Teaching, Grade 5',role:'The job',start:'before',end:'',state:'running',hours:42,e:1,done:'All 38 of them reading by July',wait:'The class'},
+  diploma:{o:2,name:'Night-school diploma',role:'Two evenings a week, and essays',start:'01',end:'',state:'running',hours:9,e:-1,done:'The certificate',wait:'The college: two papers are late'},
+  cakes:{o:3,name:'Weekend cakes',role:'Birthdays, mostly',start:'03',end:'',state:'running',hours:7,e:2,done:'Twenty regular customers',wait:'Three birthdays in January'},
+  choir:{o:4,name:'Choir',start:'before',end:'',state:'running',hours:3,e:2},
+  farm:{o:5,name:'Helping Dad on the farm',start:'before',end:'',state:'running',hours:4,e:0},
+  licence:{o:6,name:'Driving licence',start:'02',end:'06',state:'finished',hours:3,e:1},
+  half:{o:7,name:'Half marathon',start:'05',end:'09',state:'finished',hours:5,e:2},
+  spanish:{o:8,name:'Spanish lessons',start:'04',end:'',state:'stalled',hours:1,e:-1},
+  wedding:{o:9,name:'Cousin’s wedding committee',start:'07',end:'10',state:'finished',hours:6,e:-2},
+  shop:{o:10,name:'Online cake shop',start:'08',end:'',state:'stalled',hours:2,e:-1,wait:'My sister, who took the photos'},
+  podcast:{o:11,name:'Podcast with a friend',start:'11',end:'',state:'idea'},
+  dance:{o:12,name:'Evening dance class',start:'01',end:'03',state:'stopped',hours:3,e:0}},
+ finished:'All three had a date somebody else had set. The test was booked, the race had a start time, the wedding had guests.',
+ finished_t:{1:{q:'What did you do in the last week before each of those dates?',a:'I stopped saying yes to other things. I’d never noticed that.'}},
+ starts:'Spanish and the shop both came the week after something dull at the diploma. The podcast came the day I missed the papers.',
+ relief:'The online shop and Spanish.',talk:'The shop. I’ve told everyone it’s opening.',busy:'The last two weeks of July. Meetings about chairs.',
+ spend:'Best: the running shoes. Worst: the shop subscription I haven’t opened since August.',
+ offlist:'Sunday lunch at my parents’ fed me. The staff group chat drained me.',
+ areas:{family:{m:9,g:7},love:{m:7,g:5},friends:{m:8,g:4},body:{m:8,g:7},rest:{m:8,g:3},work:{m:7,g:9},money:{m:8,g:5},learn:{m:7,g:7},faith:{m:8,g:7},give:{m:6,g:4}},
+ gap:'The committee got it, and then the diploma. Rest was whatever was left, and nothing was left.',
+ domino:'Rest. When I sleep I’m kinder at school, and the baking stops feeling like a second job.'},
+replays:{m:{
+ 1:{title:'The finish line, 20 September',expect:'To walk the last five kilometres.',happened:'I ran all of it. Dad was standing at the barrier with my old school jumper.',knew:'I knew I’d done the long runs. I was guessing about the heat.',diff:'Running with other people on Tuesdays. I never missed one, because someone would have asked.',next:'Same: train with people. Different: start in the cool months.'},
+ 2:{title:'The two missed papers, 12 November',expect:'She thought she could do both in one weekend.',happened:'She opened the first one on Sunday at nine at night, read it, and closed the laptop.',knew:'She’d known the dates since September. She was guessing that the time would come back after the wedding.',diff:'Nobody was waiting for them, and she hadn’t told anyone they were late.',next:'Same: ask for the extension. Different: tell one person the date on the day she hears it.'},
+ 3:{title:'Saying yes to the committee, 3 July',expect:'Two meetings and some phone calls.',happened:'Fourteen weeks.',knew:'I knew my cousin would struggle to ask twice. I didn’t know nobody else had agreed yet.',diff:'I answered in the room.',next:'Same: show up for family. Different: say I’ll answer tomorrow.',call:'bg'}},
+ thread:'A date, and a person who’d notice. When both were there I did it. When one was missing I didn’t.'},
+under:{
+ wins:{1:{w:'Passed the driving test first time',y:'Booked extra lessons on Saturdays'},2:{w:'2:21 at the half marathon',y:'Never missed a Tuesday run'},3:{w:'The debt nearly halved',y:'Put every cake payment straight into it'},4:{w:'My class’s reading scores',y:'Stayed on Thursdays with the six who were behind'},5:{w:'Dad and I talk now',y:'Rang him on the walk home'}},
+ most:'At the lake in June. Mum asleep in the passenger seat, the windows down, nobody needing anything.',
+ cv:'I sat with a pupil’s grandmother for two hours when nobody else came.',
+ pretend:'That the shop wasn’t going to open this year.',yes:'The seating plan.',
+ again:'Saying yes in the room and regretting it on the way home. The last time was November, the podcast. The hour before, I’d been reading an email about the papers.',
+ packs:{study:true,care:true},pack:{study:{1:'How children learn to read. I’d have paid for that module alone.'}},
+ mine:{a:{o:1,q:'Dad is in four of your photos and none of your first answers. What did he do this year that you haven’t written down?',a:'He drove the cakes to town every Saturday in August. I told people I was doing it alone.'},b:{o:2,q:'You missed the papers in the same week you began talking about the podcast. What did the podcast give you that week?',a:'Something nobody could mark.'}},
+ declare:'Spanish.',thanks:'Dad. You stood at that barrier for two hours because you’d got the start time wrong, and you never said.',title:'The year of saying yes'},
+mirror:{sent:true,
+ r:{1:{n:'My cousin',guess:'That I’m always late.',said:'You were at your best at the wedding, and you looked exhausted. You don’t tell people when it’s too much. Do less for us.',gap:'She saw it. I thought I’d hidden it.'},2:{n:'A colleague',guess:'That I’m organised.'},3:{n:'Dad'}},
+ people:{a:{o:1,n:'Dad',d:'more',f:'Saturdays'},b:{o:2,n:'The Tuesday runners',d:'same',f:'They notice when I’m missing'},c:{o:3,n:'The committee group',d:'less',f:'The wedding is over'}},
+ room:'The one where the reading programme gets decided. I’d bring six names and what worked for them.',
+ read:{patterns:[
+  {title:'You finish what someone is waiting for',text:'All three things you finished had a date that somebody else had set. The papers had a date too, but you told nobody they were late, and those were the ones that slipped.',quotes:['All three had a date somebody else had set','Nobody was waiting for them']},
+  {title:'Yes in the room, regret on the way home',text:'The committee, the seating plan and the podcast all began with an answer you gave on the spot. You’ve already written the fix yourself.',quotes:['I answered in the room','Saying yes in the room and regretting it on the way home']}],
+  tensions:[{title:'Rest matters 8 and got 3',text:'You say rest would pull everything else up. It’s also what you gave away first, to the committee and then to the diploma.',quotes:['Rest was whatever was left']}],
+  missing:['Money hardly appears outside the numbers, though the debt nearly halved.','Friends come up once, as a rating.'],
+  question:'Who will notice in February if you’ve said yes to something new?'},
+ right:'The first one. I’d never put the papers next to the race like that.'},
+paths:{lives:{
+ 1:{title:'Finish the diploma',line:'Keep teaching, close the two papers, keep the baking small.',tuesday:'Up at six. School until four. Two hours on a paper at the library, not at home. Batter for Saturday goes in the freezer. Bed by ten.',give:'The shop. The podcast. Being asked.',must:'The college accepts the late papers.',deadline:'Both papers in by 31 March',test:'Email the college this week and ask for the dates in writing.',g1:8,g2:7,g3:9,g4:7},
+ 2:{title:'The cake year',line:'Go part-time at school and open the kitchen.',tuesday:'Ovens on at five. Deliveries by nine. Afternoon class, three days a week. Invoices after supper.',give:'A steady salary, and probably the diploma.',must:'Twenty orders a week without Dad driving.',deadline:'The lease on the kitchen, 1 April',test:'Take forty orders in January and see if I still like it.',g1:4,g2:8,g3:5,g4:8},
+ 3:{title:'The reading programme',line:'Apply for the literacy post.',tuesday:'On the road to a school I’ve never seen. Watching a teacher instead of being one. Home by seven.',give:'My class.',must:'The diploma, or someone who’ll vouch for me.',deadline:'Applications open in May',test:'Spend one Friday with somebody who does this job.',g1:5,g2:9,g3:6,g4:9}},
+ lean:'The third one. I could see the road. The cake one had me tired by nine in the morning.',nobody:'The reading programme.',free:'Same answer, and I’d run more.',
+ together:'The first one is how I get to the third. The cake year doesn’t fit with either.',mainly:'Finishing the diploma, so the reading job is possible.',out:'A shop, a podcast and any committee.'},
+commit:{week:{sleep:7.5,living:3,people:12,body:4,rest:8},
+ fate:{teach:{d:'keep',h:40},diploma:{d:'keep',h:9},cakes:{d:'keep',h:8},choir:{d:'keep',h:3},farm:{d:'keep',h:4},spanish:{d:'park',n:'When the diploma is in'},shop:{d:'hand',n:'My sister, by 15 January'},podcast:{d:'end',n:'My friend, this week'}},
+ ng:2,goals:{
+ 1:{goal:'Hand in both late papers and finish the diploma',proof:'The college lists me as complete',own:'I want to be in the room for the reading programme',weekly:'Two evenings at the library, Tuesday and Thursday',first:'Email the college on 4 January',q1:'Both late papers in',q2:'Two modules left',q3:'One module left',q4:'Done',block:'Somebody needs me on a Tuesday',then:'I’ll say I’m free on Saturday instead',stop:'If the papers aren’t in by 31 March, I’ll pause the cakes until they are'},
+ 2:{goal:'Sleep seven hours, five nights a week',proof:'My watch says so for the whole of March',own:'I’m kinder when I sleep',weekly:'Phone in the kitchen by ten',first:'Buy an alarm clock on 2 January',q1:'Five nights a week',q2:'Still five',q3:'Through exam season too',q4:'I don’t think about it any more',block:'A cake that has to be iced at midnight',then:'I’ll bake on Fridays and ice on Saturday morning',stop:'If I’m under three nights a week by 1 March, cakes go down to one a week'}},
+ hab:{keep:'Tuesday runs',start:'Ring Dad on the walk home',stop:'Answering in the room. I’ll say: let me tell you tomorrow.'},
+ trade:'Sunday lunch. Tuesday runs.',rule:'One in, one out. And nobody gets a yes on the same day.',
+ badly:'By February I’d said yes to a baby shower and a school play. The first paper went in late in April and the second never did. By June I’d stopped opening the emails.',
+ sign:'Missing two library evenings in a row. When that happens I tell my cousin and turn down the next cake order.',
+ argue:{objections:[{title:'There’s no slack for a bad week',text:'You have 70.5 hours and you’ve promised 64. In October one illness took nine days. On these numbers, a week like that has nowhere to go.',fix:'Cut cakes from 8 hours to 4 until both papers are in.'},{title:'The papers still have nobody waiting',text:'You wrote that things get done when there’s a date and a person who’d notice. Your first step sets a date. It doesn’t give you the person.',fix:'Send your cousin the date the same day the college replies.'}],first:'The Thursday library evening, around late February, when school reports are due. The first sign is moving it to Saturday.',question:'Who gets told the date?'},
+ changing:'Cakes down to four hours until April. My cousin gets the dates.',
+ fc:{a:{o:1,s:'Both late papers are in by 31 March',p:80},b:{o:2,s:'I have twenty regular cake customers by 30 September',p:55},c:{o:3,s:'I slept seven hours or more on most nights in March',p:40},d:{o:4,s:'The oven is paid off by 31 August',p:70},e:{o:5,s:'I’ve spent a Friday with someone who does the reading job by 31 May',p:65}},
+ letter:'I’m afraid I’ll read this with the papers still open. I hope you held on to Tuesdays. Forgive me for the shop.',line:'Let me tell you tomorrow.',witness:'My cousin'},
+checkins:{}};
+
+/* ---------- keeping it: this browser only. The site saves to an account instead ---------- */
+const DOCS=['meta','gather','ledger','replays','under','mirror','paths','commit','checkins'],S={};DOCS.forEach(d=>S[d]={});
+const KEY='year-review:2026';
+const get=(d,p)=>p.split('.').reduce((o,k)=>o==null?undefined:o[k],S[d]);
+const dig=(o,p,v)=>{const k=p.split('.'),z=k.pop();for(const x of k)o=isObj(o[x])?o[x]:(o[x]={});o[z]=v};
+const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}$('#status').textContent='Kept in this browser'};
+function put(d,p,v){dig(S[d],p,v);keep();soon()}
+const list=(d,p)=>Object.entries(get(d,p)||{}).filter(([,v])=>isObj(v)&&!v.gone).map(([id,v])=>({id,...v})).sort((a,b)=>(a.o??1e15)-(b.o??1e15)||a.id.localeCompare(b.id));
+const projects=()=>list('ledger','projects'),isOpen=CALC.isOpen,name=()=>get('meta','name')||'';
+const things=()=>projects().map(p=>({id:p.id,name:p.name||'',start:p.start||null,end:p.end||null,state:p.state||null,hours:p.hours??null,feel:p.e??null,fate:get('commit',`fate.${p.id}.d`)||null,fateHours:get('commit',`fate.${p.id}.h`)??null}));
+const felt=()=>MK.map(m=>get('gather','months.'+m+'.e')??null);
+const areasNow=()=>AREAS.map(([id,name])=>({id,name,matters:get('ledger','areas.'+id+'.m')??null,got:get('ledger','areas.'+id+'.g')??null}));
+const weekNow=()=>Object.fromEntries(WEEK.map(([k])=>[k,get('commit','week.'+k)??null]));
+const openNamed=()=>projects().filter(p=>has(p.name)&&isOpen(p)),kept=()=>openNamed().filter(p=>get('commit','fate.'+p.id+'.d')==='keep');
+const goals=()=>['1','2','3'].map(k=>({k,...(get('commit','goals.'+k)||{})})).filter(g=>has(g.goal));
+const casts=()=>list('commit','fc').filter(f=>has(f.s)),castsNow=()=>casts().map(f=>({chance:f.p??null,outcome:f.out||null}));
+
+/* ---------- small pieces ---------- */
+const fid=(d,p)=>d+'--'+p.replace(/\./g,'-');
+const at=(d,p)=>`id="${fid(d,p)}" data-d="${d}" data-p="${p}"`;
+const inp=(d,p,o={})=>`<input ${at(d,p)} type="${o.num?'number':'text'}" ${o.num?`data-t="num" inputmode="decimal" min="0" max="${o.max??168}" step="any"`:''} class="${o.c||''}" value="${esc(get(d,p))}" placeholder="${esc(o.ph)}" ${o.label?`aria-label="${esc(o.label)}"`:''} autocomplete="off">`;
+const area=(d,p,o={})=>`<textarea ${at(d,p)} rows="${o.rows||3}" placeholder="${esc(o.ph)}" ${o.label?`aria-label="${esc(o.label)}"`:''}>${esc(get(d,p))}</textarea>`;
+const pick=(d,p,opts,o={})=>`<select ${at(d,p)} aria-label="${esc(o.label)}">${opts.map(([v,n])=>`<option value="${v}" ${String(get(d,p)??'')===v?'selected':''}>${esc(n)}</option>`).join('')}</select>`;
+const seg=(d,p,opts,o={})=>`<div class="seg ${o.c||''}" role="group" aria-label="${esc(o.label)}" data-sd="${d}" data-sp="${p}">${opts.map(([v,n,t])=>`<button type="button" data-act="seg" data-v="${v}" ${typeof v==='number'?'data-n="1"':''} aria-pressed="${get(d,p)===v}" ${t?`title="${esc(t)}" aria-label="${esc(t)}"`:''}>${esc(n)}</button>`).join('')}</div>`;
+const slide=(d,p,o={})=>{const v=get(d,p),x=o.max||10;return`<input type="range" ${at(d,p)} data-t="num" min="0" max="${x}" step="${o.step||1}" value="${v??x/2}" class="${v==null?'unset':''}" style="--v:${(v??x/2)/x*100}%" aria-label="${esc(o.label)}"><output for="${fid(d,p)}">${v==null?'–':v+(o.unit||'')}</output>`};
+const FEEL=[[-2,'−2','Drained'],[-1,'−1','Low'],[0,'0','Level'],[1,'+1','Good'],[2,'+2','Alive']];
+const carry=(t,v,max=420)=>has(v)?`<blockquote class="carry"><b>${esc(t)}</b>${esc(v.length>max?v.slice(0,max).trimEnd()+'…':v)}</blockquote>`:'';
+const thread=(d,p)=>['1','2','3'].filter(k=>has(get(d,p+'_t.'+k+'.q'))).map(k=>`<div class="follow"><p>${esc(get(d,p+'_t.'+k+'.q'))}</p>${talk(d,p+'_t.'+k+'.a',{label:'Your answer to the follow-up',rows:2})}</div>`).join('');
+const talk=(d,p,o)=>`<div class="ta">${area(d,p,o)}</div>`;
+const tools=(d,p,o={})=>`<div class="tools">${o.plain?'':`<button type="button" class="link deeper" data-act="deeper" data-d="${d}" data-p="${p}">Ask me a follow-up</button>`}${o.copy?`<button type="button" class="link" data-act="copy" data-for="${fid(d,p)}">Copy it to send</button>`:''}</div>`;
+const askRaw=(d,p,q,help,o={})=>`<section class="ask" data-q="${esc(q)}"><div class="q">${o.tag?`<p class="lab">${esc(o.tag)}</p>`:""}<h3><label for="${fid(d,p)}" ${o.live?`data-live="${o.live}"`:''}>${esc(q)}</label></h3>${help?`<p class="help">${esc(help)}</p>`:''}</div><div>${o.carry||''}${o.short?inp(d,p):talk(d,p,{rows:o.rows||4})}${o.short?'':tools(d,p,o)}<div data-th="${d}|${p}">${thread(d,p)}</div></div></section>`;
+const ask=(d,k,o)=>askRaw(d,k,...Q[d][k],o);
+const field=(d,p,l,h,o={})=>`<div class="${o.c||''}"><label class="lab" for="${fid(d,p)}">${esc(l)}${h?`<small>${esc(h)}</small>`:''}</label>${o.short?inp(d,p):talk(d,p,{rows:o.rows||2})}</div>`;
+const EMB={gather:'<path d="M20 50a26 26 0 0 1 52 0z" fill="var(--e2)"/>'+[...Array(9)].map((_,i)=>{const t=Math.PI*(i+.5)/9,c=Math.cos(t),s=Math.sin(t);return`<path d="M${46-32*c} ${50-32*s}L${46-(i%3?39:44)*c} ${50-(i%3?39:44)*s}" stroke="var(--e1)" stroke-width="3" stroke-linecap="round"/>`}).join(''),
+ ledger:[42,33,24,15].map((r,i)=>`<path d="M${46-r} 50a${r} ${r} 0 0 1 ${2*r} 0" fill="none" stroke="var(--e${i%2+1})" stroke-width="5"/>`).join(''),
+ replays:[14,46,78].map((x,i)=>`<path d="M${x-13} 50a13 13 0 0 1 26 0z" fill="var(--e${i===1?1:2})"/>`).join(''),
+ 'under-the-year':'<path d="M26 26a20 20 0 0 0 40 0z" fill="var(--e1)"/><path d="M33 26a13 13 0 0 1 26 0" fill="none" stroke="var(--e2)" stroke-width="3" stroke-dasharray="2 5" stroke-linecap="round"/>',
+ mirror:'<path d="M28 31a18 18 0 0 1 36 0z" fill="var(--e1)"/><path d="M28 37a18 18 0 0 0 36 0z" fill="none" stroke="var(--e2)" stroke-width="3"/>',
+ 'three-2027s':'<path d="M8 50C34 50 40 12 84 10M8 50C38 50 50 32 84 30M8 50h76" fill="none" stroke="var(--e2)" stroke-width="4.5" stroke-linecap="round"/><circle cx="8" cy="50" r="6" fill="var(--e1)"/>',
+ 'one-page':'<path d="M28 8h28l10 10v32H28z" fill="var(--e2)"/><path d="M56 8v10h10z" fill="var(--e1)"/><path d="M35 26h24M35 33h24M35 40h15" stroke="var(--e3)" stroke-width="3" stroke-linecap="round"/>',
+ commit:'<circle cx="46" cy="28" r="20" fill="var(--e1)"/><path d="M37 28l7 7 12-13" fill="none" stroke="var(--e3)" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>'};
+const emb=id=>{const y=id==='under-the-year'?26:id==='mirror'?34:50;return`<svg class="emb" viewBox="0 0 92 62" aria-hidden="true">${EMB[id]}<path d="M2 ${y}h88" stroke="currentColor" stroke-width="2"/></svg>`};
+
+/* ---------- progress ---------- */
+const cnt=(d,ks)=>ks.filter(k=>has(get(d,k))).length;
+const PROG={
+ gather:()=>[cnt('gather',Object.keys(Q.gather))+(MK.filter(m=>has(get('gather','months.'+m+'.t'))).length>=10)+(NUMS.filter(([k])=>has(get('gather','nums.'+k+'.b'))).length>=3),6],
+ ledger:()=>{const a=projects();return[cnt('ledger',Object.keys(Q.ledger))+(a.length>0&&a.every(p=>has(p.state)))+(AREAS.filter(([k])=>get('ledger','areas.'+k+'.m')!=null&&get('ledger','areas.'+k+'.g')!=null).length>=6),11]},
+ replays:()=>[['1','2','3'].filter(k=>cnt('replays',['title','happened','diff'].map(f=>`m.${k}.${f}`))===3).length+cnt('replays',['thread']),4],
+ 'under-the-year':()=>{const m=list('under','mine'),k=packed().flatMap(([id,,q])=>q.map((_,i)=>`pack.${id}.${i+1}`));return[cnt('under',[...Object.keys(Q.under),...k])+m.filter(x=>has(x.a)).length+(['1','2','3'].every(k=>has(get('under',`wins.${k}.w`)))?1:0),15+k.length+m.length]},
+ mirror:()=>[['1','2','3'].filter(k=>has(get('mirror',`r.${k}.said`))).length+(list('mirror','people').some(p=>has(p.n))?1:0)+cnt('mirror',['room'])+(get('mirror','read')?1:0),6],
+ 'three-2027s':()=>[['1','2','3'].filter(k=>has(get('paths',`lives.${k}.tuesday`))).length+cnt('paths',Object.keys(Q.paths)),9],
+ commit:()=>[(CALC.weekLeft(weekNow())!=null)+(kept().length>0)+(goals().length>0)+(casts().filter(f=>f.p!=null).length>=3)+cnt('commit',['trade','rule','badly','sign','letter','line','witness']),11]};
+const packed=()=>PACKS.filter(([id])=>get('under','packs.'+id));
+const prog=id=>{const[a,b]=PROG[id]();return[Math.min(+a,b),b]};
+
+/* ---------- views ---------- */
+const head=s=>`<header class="head" style="${s.y===2027?'--e1:#c43a13;--e2:#0d3236;--e3:#ffc7b0':'--e1:#ff8d69;--e2:#7fb0ac;--e3:#0d3236'}"><div class="wrap"><div><h1>${s.n}</h1><p>${s.lead}</p></div>${emb(s.id)}</div></header>`;
+const foot=i=>{const n=SIT[i+1];return`<div class="next"><p>${n?`Next is <b>${n.n}</b>. ${n.does}`:'That’s the last sitting. Your plan has put itself together on one page.'}</p><a class="btn" href="#${n?n.id:'one-page'}">${n?'Go to '+n.n:'See the one page'}</a></div><a class="talk" href="#x-support">Need to talk to someone?</a>`};
+const V={
+overview(){
+ const next=SIT.find(s=>{const[a,b]=prog(s.id);return a<b}),begun=SIT.some(s=>prog(s.id)[0]);
+ return`<section class="sky"><div class="intro"><h1>2026 review, 2027 plan</h1><p>Seven sittings, one an evening. The first five close 2026 from the evidence. The last two build a 2027 that fits in your week.</p><a class="btn" href="#${next?next.id:'one-page'}">${!next?'See the one page':begun?'Carry on with '+next.n:'Start with '+next.n}</a></div><div class="arcs waits" id="arcs"></div></section>
+ <section class="ground"><div class="cap"><p data-live="caption"></p><p class="small" data-live="evenings"></p></div><div class="tonight"><h2>Do this one tonight</h2><p>Ask three people for an outside view. You’ll need their replies for Mirror, and replies take days.</p><div class="row"><button type="button" class="btn" data-act="msg">Copy the message</button><button type="button" class="quiet" data-act="sent" aria-pressed="${!!get('mirror','sent')}">${get('mirror','sent')?'Sent':'Mark as sent'}</button></div></div></section>
+ <div class="wrap" style="--e1:#e2572e;--e2:#0d3236;--e3:#fff"><ol class="sit">${SIT.map(s=>{const[a,b]=prog(s.id);return`<li><a href="#${s.id}">${emb(s.id)}<div><h2>${s.n}</h2><p>${s.does}</p></div><p class="leave">${s.leave}</p><span class="n">${a?`${a} of ${b}`:''}</span></a></li>`}).join('')}</ol></div>
+ <footer class="foot"><div class="wrap"><div><h2>House rules</h2><ul class="rules"><li>Write badly and fast. Nobody marks this.</li><li>Skip anything. If a question opens something heavy, stop there and talk to someone you trust. It’ll keep.</li><li>Everything saves as you type, in this browser. Nobody else can see it, and nothing is sent anywhere.</li><li>Before you stop for the night, <button type="button" class="link" data-act="save">save a copy</button>. An iPhone can clear what a page has kept if you don’t come back for a week.</li></ul></div>
+ <div><h2>Where the method comes from</h2><dl class="srcs">${SRC.map(([a,b,u,n])=>`<div><dt>${a}</dt><dd>${b} <a href="${u}">${n}</a></dd></div>`).join('')}</dl><p class="small" style="margin-top:18px">These back the individual pieces. None of them tested a year review like this one.</p></div></div></footer>`},
+gather(){const x=list('gather','numsx');
+ return head(SIT[0])+`<div class="wrap">${ask('gather','recall',{rows:5,plain:1})}
+ <section class="block"><h2>Now open the evidence</h2><p class="help">Tick each one as you go through it.</p><div class="chips">${SOURCES.map((s,i)=>`<button type="button" data-act="tick" data-d="gather" data-p="src.s${i}" aria-pressed="${!!get('gather','src.s'+i)}">${s}</button>`).join('')}</div></section>
+ <section class="block"><h2>Walk through it month by month</h2><p class="help">A line or two each: what happened, who was there, what changed. Then mark how the month felt, from −2 (drained) to +2 (alive).</p><div class="feel" data-live="feel" role="img" aria-label="How each month felt"></div><p class="sum" data-live="months" style="margin:-6px 0 22px"></p>${MK.map((m,i)=>`<div class="month"><h3><label for="${fid('gather','months.'+m+'.t')}">${MONTHS[i]}</label></h3>${area('gather','months.'+m+'.t',{rows:1})}${seg('gather','months.'+m+'.e',FEEL,{label:MONTHS[i]+' felt'})}</div>`).join('')}</section>
+ <section class="block"><h2>The numbers</h2><p class="help">Look them up. If you have to guess, put a question mark after it. Leave out any you’d rather not write down.</p><div class="nums"><b></b><b>January 2026</b><b>Now</b>${NUMS.map(([k,n])=>`<label for="${fid('gather','nums.'+k+'.b')}">${n}</label>${inp('gather','nums.'+k+'.a',{label:n+', January'})}${inp('gather','nums.'+k+'.b')}`).join('')}${x.map(r=>inp('gather',`numsx.${r.id}.n`,{ph:'Something else you track',label:'What you track'})+inp('gather',`numsx.${r.id}.a`,{label:'January'})+inp('gather',`numsx.${r.id}.b`,{label:'Now'})).join('')}</div><button type="button" class="link" data-act="add" data-d="gather" data-l="numsx" style="margin-top:10px">Add a number</button></section>
+ ${ask('gather','wrong',{rows:2})}${ask('gather','missed',{carry:carry('Before you looked, you wrote',get('gather','recall'))})}${ask('gather','relive')}${foot(0)}</div>`},
+ledger(){
+ return head(SIT[1])+`<div class="wrap"><section class="block waits"><h2>What you were carrying</h2><p class="help">Hours are for a normal week. The last column is what it did to you, from −2 (drained) to +2 (fed).</p><div style="margin:0 0 24px"><p class="lab">Not sure what counts? Press one to add it, then make it yours.</p><div class="chips">${KINDS.map(k=>`<button type="button" data-act="kind">${k}</button>`).join('')}</div></div>
+ <div class="ph" aria-hidden="true"><span>What</span><span>Started</span><span>Ended</span><span>Where it stands</span><span>Hours</span><span>Gave or took</span><span></span></div><ul class="plist" id="plist">${plist()}</ul>
+ <button type="button" class="quiet" data-act="add" data-d="ledger" data-l="projects" style="margin-top:14px">Add something</button><p class="sum" data-live="ledger"></p><p class="help" data-live="yearhours"></p></section>
+ ${['finished','starts','relief','talk','busy','spend','offlist'].map(k=>ask('ledger',k)).join('')}
+ <section class="block"><h2>What mattered, and what got you</h2><p class="help">Rate how much each part of life matters to you, then how much of you it got in 2026. Leave alone the ones that don’t apply.</p><div class="area ah" aria-hidden="true"><span></span><span>Matters to you</span><span>Got from you in 2026</span><span style="text-align:right">Gap</span></div>${AREAS.map(([k,n])=>`<div class="area"><h3>${n}</h3><div class="s"><span class="lab">Matters</span>${slide('ledger','areas.'+k+'.m',{label:n+' matters'})}</div><div class="s"><span class="lab">Got</span>${slide('ledger','areas.'+k+'.g',{label:n+' got'})}</div><span class="g" data-live="gap" data-k="${k}"></span></div>`).join('')}<p class="sum" data-live="areas"></p></section>
+ ${ask('ledger','gap',{live:'gapq'})}${ask('ledger','domino')}${foot(1)}</div>`},
+replays(){const n=name();
+ return head(SIT[2])+`<div class="wrap">${MOMENTS.map(([k,t,h])=>`<section class="moment"><h2>${t}</h2><p class="help">${h==='third'?`Write this one about ${n?esc(n):'yourself by name'}, as if you were watching from across the room${n?`: “${esc(n)} walked in and…”`:''}. It’s easier to see clearly from there.`:h}</p><div class="two">${MF.map(([f,l,hh],i)=>field('replays',`m.${k}.${f}`,l,hh,{c:i===0||i===5?'full':'',short:i===0,rows:i===5?2:3})).join('')}${k==='3'?`<div class="full"><span class="lab">So which was it?</span>${seg('replays','m.3.call',[['gg','Good call, good result'],['gb','Good call, bad result'],['bg','Bad call, good result'],['bb','Bad call, bad result']],{c:'wide',label:'The call and the result'})}</div>`:''}</div>${tools('replays',`m.${k}.diff`,{})}<div data-th="replays|m.${k}.diff">${thread('replays',`m.${k}.diff`)}</div></section>`).join('')}${ask('replays','thread')}${foot(2)}</div>`},
+'under-the-year'(){const mine=list('under','mine');
+ return head(SIT[3])+`<div class="wrap"><section class="block"><h2>Five things that went right</h2><p class="help">Small ones count. Then say what you did to make each one happen, because you did something.</p><div class="wins"><b>What went right</b><b>Your part in it</b>${['1','2','3','4','5'].map(k=>inp('under',`wins.${k}.w`,{label:'What went right '+k})+inp('under',`wins.${k}.y`,{label:'Your part in it '+k,ph:'Your part'})).join('')}</div></section>
+ ${['most','cv','cost','pretend','approval','yes','sad','letdown','angry','again','older'].map(k=>ask('under',k)).join('')}
+ <section class="block"><h2>What else was part of your 2026?</h2><p class="help">Tick any that fit and a few more questions appear.</p><div class="chips">${PACKS.map(([id,t])=>`<button type="button" data-act="pack" data-id="${id}" aria-pressed="${!!get('under','packs.'+id)}">${t}</button>`).join('')}</div></section>${packed().map(([id,t,q])=>q.map(([a,b],i)=>askRaw('under',`pack.${id}.${i+1}`,a,b,{tag:t})).join('')).join('')}
+ ${mine.length?`<section class="block" style="padding-bottom:12px"><h2>Written for you</h2><p class="help">Claude wrote these from your own year, so nobody else would get them.</p></section>${mine.map(m=>askRaw('under',`mine.${m.id}.a`,m.q,'')).join('')}`:''}
+ ${ask('under','declare')}${ask('under','thanks',{copy:1,plain:1,rows:6})}${ask('under','title',{short:1})}${foot(3)}</div>`},
+mirror(){const ppl=list('mirror','people');
+ return head(SIT[4])+`<div class="wrap"><section class="block"><h2>What three people said</h2><p class="help">Before you open each reply, guess what it says. The distance between the guess and the reply is the useful part.</p><div class="row" style="margin-bottom:8px"><button type="button" class="quiet" data-act="msg">Copy the message to send</button></div>${['1','2','3'].map((k,i)=>`<div class="two who">${field('mirror',`r.${k}.n`,['The first person','The second person','The third person'][i],'',{short:1})}${field('mirror',`r.${k}.guess`,'What you think they’ll say','')}${field('mirror',`r.${k}.said`,'What they said','')}${field('mirror',`r.${k}.gap`,'What surprised you','')}</div>`).join('')}</section>
+ <section class="block"><h2>The people around you</h2><p class="help">Who sharpens you, who needs more of you, who you need some distance from.</p>${ppl.map(p=>`<div class="person">${inp('mirror',`people.${p.id}.n`,{ph:'Name',label:'Name'})}${seg('mirror',`people.${p.id}.d`,[['more','More'],['same','Same'],['less','Less']],{label:'In 2027'})}${inp('mirror',`people.${p.id}.f`,{ph:'What for',label:'What for'})}<button type="button" class="link" data-act="gone" data-d="mirror" data-p="people.${p.id}">Remove</button></div>`).join('')}<button type="button" class="quiet" data-act="add" data-d="mirror" data-l="people" style="margin-top:12px">Add a person</button></section>
+ ${ask('mirror','room')}
+ <section class="block" id="reading"><h2>A second reader</h2><p class="help">Claude reads everything you’ve written so far and tells you what repeats, what disagrees and what’s missing. It’s one reader’s view, and it can be wrong. Do this last.</p><div data-live="reader">${reading()}</div></section>
+ ${get('mirror','read')?ask('mirror','right'):''}${foot(4)}</div>`},
+'three-2027s'(){
+ return head(SIT[5])+`<div class="wrap"><section class="block waits"><h2>Three different years</h2><p class="help">Make them real alternatives: three lives, not one life at three sizes.</p><div class="lives">${['1','2','3'].map(k=>{const p=`lives.${k}.`;return`<article class="life"><div><label class="sr" for="${fid('paths',p+'title')}">Name this year</label>${inp('paths',p+'title',{ph:'Name this year',c:'t'})}<label class="sr" for="${fid('paths',p+'line')}">In a line</label>${area('paths',p+'line',{rows:2,ph:'In a line'})}</div>${LF.map(([f,l,h],i)=>field('paths',p+f,l,h,{rows:i?2:6})).join('')}<div>${GAUGE.map(([g,l])=>`<div class="g"><span>${l}</span>${slide('paths',p+g,{label:l})}</div>`).join('')}</div></article>`}).join('')}</div></section>
+ <section class="block"><h2>Side by side</h2><div data-live="side" style="margin-top:20px"></div></section>
+ ${['lean','nobody','free','together'].map(k=>ask('paths',k)).join('')}${ask('paths','mainly',{short:1})}${ask('paths','out')}${foot(5)}</div>`},
+commit(){const n=Math.max(1,+get('commit','ng')||1,...goals().map(g=>+g.k)),st=CALC.ledger(things()),op=openNamed();
+ return head(SIT[6])+`<div class="wrap"><section class="block"><h2>Life first</h2><p class="help">There are 168 hours in a week. Take out what you need to stay a person, and see what’s left.</p>${carry('You said 2027 is mainly for',get('paths','mainly'))}<div class="week">${WEEK.map(([k,l])=>`<div><label class="lab" for="${fid('commit','week.'+k)}">${l}</label>${inp('commit','week.'+k,{num:1})}</div>`).join('')}</div><p class="sum" data-live="left"></p></section>
+ <section class="block waits"><h2>What happens to each thing</h2><p class="help">Everything still open in your Ledger. Keeping something costs hours, so say how many. Parking isn’t quitting: name what would bring it back.</p>${op.length?`<div><div id="fates">${op.map(fate).join('')}</div><div class="meter" data-live="meter"></div></div>`:'<p class="empty">Nothing here yet. List what you’re carrying in <a href="#ledger">Ledger</a> first.</p>'}</section>
+ <section class="block"><h2>Up to three goals</h2><p class="help">One is allowed. Three is the limit.</p><div id="goals" style="margin-top:26px">${['1','2','3'].slice(0,n).map(goal).join('')}</div>${n<3?`<button type="button" class="quiet" data-act="goal" style="margin-top:22px">Add a goal</button>`:''}</section>
+ <section class="block"><h2>Three habits</h2><div class="two">${field('commit','hab.keep','One to keep','')}${field('commit','hab.start','One to start','')}${field('commit','hab.stop','One to stop, and what you’ll do in its place','',{c:'full'})}</div></section>
+ ${ask('commit','trade')}${ask('commit','rule',{carry:st.started?`<blockquote class="carry"><b>From your Ledger</b>You started ${st.started} thing${st.started===1?'':'s'} in 2026 and finished ${st.finished||'none'} of them.</blockquote>`:''})}
+ ${ask('commit','badly',{rows:6,carry:carry('You said this kept coming back in 2026',get('under','again'))})}${ask('commit','sign')}
+ <section class="block" id="argue"><h2>Have Claude argue against it</h2><p class="help">It reads your plan, your hours and how 2026 went, then makes the case that this won’t work.</p><div data-live="arguer">${arguing()}</div></section>${get('commit','argue')?ask('commit','changing'):''}
+ <section class="block waits"><h2>Forecasts</h2><p class="help">Say how likely each one is. Next December you’ll mark which ones happened and find out how well you know yourself.</p><div id="fcs">${casts0()}</div><button type="button" class="quiet" data-act="add" data-d="commit" data-l="fc" style="margin-top:12px">Add a forecast</button><p class="sum" data-live="fcsum"></p></section>
+ ${ask('commit','letter',{rows:9,plain:1})}${ask('commit','line',{short:1})}${ask('commit','witness',{short:1})}${foot(6)}</div>`},
+'one-page'(){const g=goals(),by=k=>projects().filter(isOpen).filter(p=>get('commit',`fate.${p.id}.d`)===k),ln=(k,f)=>by(k).map(f).join('\n'),n=k=>get('commit','fate.'+k)||{};
+ const rows=[['Keeping',ln('keep',p=>p.name+(n(p.id).h!=null?`, ${one(+n(p.id).h,'hour')} a week`:''))],['Parked',ln('park',p=>p.name+(has(n(p.id).n)?`: ${n(p.id).n}`:''))],['Handing over',ln('hand',p=>p.name+(has(n(p.id).n)?`: ${n(p.id).n}`:''))],['Ending',ln('end',p=>p.name)],['Before starting anything new',get('commit','rule')],['Not for trade',get('commit','trade')],['The first sign it’s slipping',get('commit','sign')],['A habit to keep',get('commit','hab.keep')],['A habit to start',get('commit','hab.start')],['A habit to stop',get('commit','hab.stop')],['Who’s asking in March',get('commit','witness')],['What 2026 was called',get('under','title')]].filter(r=>has(r[1]));
+ const main=get('paths','mainly');
+ return`<header class="head" style="--e1:#c43a13;--e2:#0d3236;--e3:#ffc7b0"><div class="wrap"><div><h1>One page</h1><p>Put together from your own answers. Read it before you say yes to anything.</p></div>${emb('one-page')}</div></header><div class="wrap"><div class="sheet">${main||g.length||rows.length?`${has(main)?`<p class="main1">${esc(main)}</p>`:''}${has(get('commit','line'))?`<p style="margin-top:16px;font:400 21px/1.4 var(--serif);color:var(--accent)">${esc(get('commit','line'))}</p>`:''}${g.length?`<div class="g3">${g.map(x=>`<div><h3>${esc(x.goal)}</h3>${has(x.first)?`<p><b>First step:</b> ${esc(x.first)}</p>`:''}${has(x.weekly)?`<p><b>Every week:</b> ${esc(x.weekly)}</p>`:''}${has(x.proof)?`<p><b>Done when:</b> ${esc(x.proof)}</p>`:''}${has(x.stop)?`<p><b>Stop or change if:</b> ${esc(x.stop)}</p>`:''}</div>`).join('')}</div>`:''}<dl>${rows.map(r=>`<dt>${r[0]}</dt><dd>${esc(r[1])}</dd>`).join('')}</dl>`:`<p class="empty">This fills itself in as you work through <a href="#three-2027s">Three 2027s</a> and <a href="#commit">Commit</a>.</p>`}</div>
+ <section class="block"><h2>Take it with you</h2><p class="help">The Word file has every question and answer. Anything you haven’t answered gets blank lines, so it also works as a printed workbook.</p><div class="row"><button type="button" class="btn dl" data-act="word">Download as Word</button><button type="button" class="quiet" data-act="all">Copy everything as text</button></div><div class="keepit"><p class="help" style="margin:0">Moving to another phone or laptop? Save a copy here and open it there. A copy replaces whatever is on the page you open it in.</p><div class="row"><button type="button" class="quiet" data-act="save">Save a copy</button><button type="button" class="quiet" data-act="load">Open a copy</button><button type="button" class="link" data-act="clear">Clear everything</button></div></div></section><div style="height:50px"></div></div>`},
+'check-ins'(){const g=goals(),f=casts().filter(x=>x.p!=null);
+ return`<header class="head"><div class="wrap"><div><h1>Check-ins</h1><p>Four dates in 2027. Read the one page first, then answer in ten lines or fewer.</p></div></div></header><div class="wrap">${CHECK.map(([k,t])=>`<section class="block"><h2>${t}</h2>${g.length?`<div style="margin-top:14px">${g.map(x=>`<div class="fate"><b>${esc(x.goal)}</b>${seg('checkins',`${k}.g${x.k}`,[['on','On track'],['slip','Slipping'],['stop','Stopped']],{label:'How it’s going'})}<span></span></div>`).join('')}</div>`:''}<div class="two">${CF.map(([c,l])=>field('checkins',`${k}.${c}`,l,'')).join('')}</div>${k==='dec'&&f.length?`<h3 style="margin:30px 0 8px">What happened, against what you forecast</h3>${f.map(x=>`<div class="fate"><b>${esc(x.s)}</b>${seg('commit',`fc.${x.id}.out`,[['yes','Happened'],['no','Didn’t']],{label:'Did it happen'})}<span class="small">You said ${x.p}%</span></div>`).join('')}<p class="sum" data-live="brier"></p>`:''}</section>`).join('')}<div style="height:50px"></div></div>`}
+};
+const MOPT=[['','Not sure'],['before','Before 2026'],...MK.map((m,i)=>[m,MONTHS[i]])],EOPT=[['','Still going'],...MK.map((m,i)=>[m,MONTHS[i]])],SOPT=[['','Choose'],...STATE];
+const plist=()=>projects().map(p=>{const b='projects.'+p.id+'.',w=(c,l,h)=>`<div class="${c}"><span class="lab">${l}</span>${h}</div>`,n=p.name||'this';return`<li class="proj"><div class="main">${w('f-name','What',inp('ledger',b+'name',{label:'What it is',c:'pname',ph:'What is it?'}))}${w('f-start','Started',pick('ledger',b+'start',MOPT,{label:n+' started'}))}${w('f-end','Ended',pick('ledger',b+'end',EOPT,{label:n+' ended'}))}${w('f-state','Where it stands',pick('ledger',b+'state',SOPT,{label:'Where '+n+' stands'}))}${w('f-hours','Hours a week',inp('ledger',b+'hours',{num:1,label:'Hours a week on '+n}))}${w('f-e','Gave or took',seg('ledger',b+'e',[[-2,'−2','Drained me'],[-1,'−1','Took a bit'],[0,'0','Neither'],[1,'+1','Gave a bit'],[2,'+2','Fed me']],{label:n+' gave or took'}))}<div class="f-more"><button type="button" class="link" data-act="more" aria-expanded="false" aria-label="More about ${esc(n)}">More</button></div></div><div class="extra" hidden>${field('ledger',b+'role','What it was','')}${field('ledger',b+'done','What would done look like?','')}${field('ledger',b+'wait','Who’s waiting on you for it?','')}<button type="button" class="link" data-act="gone" data-d="ledger" data-p="projects.${p.id}" style="justify-self:start">Remove from the list</button></div></li>`}).join('');
+const fdetail=p=>{const d=get('commit',`fate.${p.id}.d`);return d==='keep'?`<div class="inl"><label for="${fid('commit',`fate.${p.id}.h`)}">Hours a week</label>${inp('commit',`fate.${p.id}.h`,{num:1})}</div>`:FN[d]?inp('commit',`fate.${p.id}.n`,{ph:FN[d],label:FN[d]}):''};
+const fate=p=>`<div class="fate" data-fate="${p.id}"><div><b>${esc(p.name)}</b><span class="small">${[+p.hours?`${one(+p.hours,'hour')} a week in 2026`:'',p.e!=null?['drained you','took a bit','neither gave nor took','gave a bit','fed you'][p.e+2]:''].filter(Boolean).join(', ')}</span></div>${seg('commit',`fate.${p.id}.d`,FATE,{c:'wide',label:'What happens to '+p.name})}<div class="fd">${fdetail(p)}</div></div>`;
+const goal=k=>{const b=`goals.${k}.`;return`<article class="goal"><div class="big">${field('commit',b+'goal','I will…','')}<p class="hint" data-live="phrase" data-k="${k}"></p></div><div class="two">${field('commit',b+'proof','I’ll know it’s done because…','Something another person could check')}${field('commit',b+'own','I want this because…','Would you still want it if nobody knew?')}${field('commit',b+'weekly','Every week I will…','The part you control')}${field('commit',b+'first','The first step is…','And the day in January you’ll do it')}<div class="full"><span class="lab">What’s true by the end of…</span><div class="quarters">${['March','June','September','December'].map((q,i)=>`<div><label class="lab" style="font-weight:500" for="${fid('commit',b+'q'+(i+1))}">${q}</label>${area('commit',b+'q'+(i+1),{rows:2})}</div>`).join('')}</div></div>${field('commit',b+'block','What will most likely get in the way','')}${field('commit',b+'then','When that happens, I will…','')}${field('commit',b+'stop','I’ll stop or change course if…','A date and a number',{c:'full'})}</div></article>`};
+const casts0=()=>list('commit','fc').map(f=>`<div class="fc"><div class="txt">${area('commit',`fc.${f.id}.s`,{rows:1,label:'Forecast',ph:'By this date, this will have happened'})}</div>${slide('commit',`fc.${f.id}.p`,{max:100,step:5,unit:'%',label:'How likely'})}<button type="button" class="link rm" data-act="gone" data-d="commit" data-p="fc.${f.id}">Remove</button></div>`).join('');
+const bits=q=>(q||[]).map(x=>`<blockquote>${esc(x)}</blockquote>`).join('');
+function reading(){const r=get('mirror','read'),on=has(get('mirror','read'));
+ return`<div class="row"><button type="button" class="btn ai" data-act="read" ${''}>${on?'Read it again':'Read everything I’ve written'}</button><span class="small">On the site this button asks Claude. Here it only shows the layout.</span></div>${on?`<div class="read">${has(r.care)?`<div class="note" style="margin:0"><p>${esc(r.care)}</p></div>`:''}${r.patterns?.length?`<div><div class="pair">${r.patterns.map(p=>`<div><h3>${esc(p.title)}</h3><p>${esc(p.text)}</p>${bits(p.quotes)}</div>`).join('')}</div></div>`:''}${r.tensions?.length?`<div><p class="lab">Where your answers disagree</p><div class="pair">${r.tensions.map(p=>`<div><h3>${esc(p.title)}</h3><p>${esc(p.text)}</p>${bits(p.quotes)}</div>`).join('')}</div></div>`:''}${r.missing?.length?`<div><p class="lab">What hardly appears</p>${r.missing.map(m=>`<p style="margin-top:6px">${esc(m)}</p>`).join('')}</div>`:''}${has(r.question)?`<p class="last">${esc(r.question)}</p>`:''}</div>`:''}`}
+function arguing(){const r=get('commit','argue'),on=has(r);
+ return`<div class="row"><button type="button" class="btn ai" data-act="argue" ${''}>${on?'Argue again':'Argue against my plan'}</button><span class="small">On the site this button asks Claude. Here it only shows the layout.</span></div>${on?`<div class="read"><div class="pair">${(r.objections||[]).map(p=>`<div><h3>${esc(p.title)}</h3><p>${esc(p.text)}</p>${has(p.fix)?`<p style="margin-top:8px"><b>Smallest fix:</b> ${esc(p.fix)}</p>`:''}</div>`).join('')}</div>${has(r.first)?`<p><b>First to break:</b> ${esc(r.first)}</p>`:''}${has(r.question)?`<p class="last">${esc(r.question)}</p>`:''}</div>`:''}`}
+
+/* ---------- things that change as you type ---------- */
+const LIVE={
+ caption(e){const s=CALC.ledger(things());e.textContent=s.listed?`Each arc is something you carried through 2026, from January on the left to December on the right.${s.fresh?` The ${s.fresh===1?'bright one':s.fresh+' bright ones'} began in 2026 and ${s.fresh===1?'is':'are'} still open.`:''}${projects().some(p=>has(p.name)&&!p.start)?' Thin ones still need a start month.':''}${felt().some(v=>v!=null)?' The rays show how each month felt.':''}`:'List what you carried in Ledger and it draws itself here, January on the left, December on the right.'},
+ evenings(e){const n=CALC.eveningsLeft(new Date(),2026);e.textContent=n>1?`${n} evenings left in 2026, counting tonight.`:n===1?'It’s the last evening of 2026.':''},
+ feel(e){e.hidden=!felt().some(v=>v!=null);e.innerHTML=felt().map((v,i)=>`<div>${v?`<i class="${v<0?'lo':''}" style="--h:${Math.abs(v)}"></i>`:''}<span>${MONTHS[i].slice(0,innerWidth<560?1:3)}</span></div>`).join('')},
+ months(e){e.textContent=CALC.monthsSentence(felt())},
+ ledger(e){e.textContent=CALC.ledgerSentence(things(),2026)},
+ yearhours(e){e.textContent=CALC.yearHoursSentence(things(),2026)},
+ gap(e){const k=e.dataset.k,m=get('ledger',`areas.${k}.m`),g=get('ledger',`areas.${k}.g`),x=m!=null&&g!=null?g-m:null;e.textContent=x==null?'':CALC.gapLabel(x);e.classList.toggle('big',x!=null&&x<=-3)},
+ areas(e){const a=CALC.widest(areasNow());e.textContent=a?`Widest gap: ${a.name}. It matters ${a.matters} and got ${a.got}.`:''},
+ gapq(e){const a=CALC.widest(areasNow());e.textContent=a?`${a.name} matters ${a.matters} to you and got ${a.got}. What got the time instead?`:Q.ledger.gap[0]},
+ side(e){const L=['1','2','3'].map(k=>({t:get('paths',`lives.${k}.title`)||'Year '+k,v:GAUGE.map(([g])=>get('paths',`lives.${k}.${g}`))}));if(!L.some(l=>l.v.some(v=>v!=null))){e.innerHTML='<p class="empty">Set the sliders above and the three years line up here.</p>';return}
+  e.innerHTML=`<div class="side"><span class="h corner"></span>${L.map(l=>`<span class="h">${esc(l.t)}</span>`).join('')}${GAUGE.map(([,n],i)=>{const mx=Math.max(...L.map(l=>l.v[i]??-1));return`<span class="rowname">${n}</span>${L.map(l=>{const v=l.v[i];return`<span class="b ${v===mx&&v>0&&L.filter(x=>x.v[i]===mx).length===1?'top':''} ${v>=3?'in':''}" style="--w:${v??0}">${v==null?'':`<i></i><em>${v}</em>`}</span>`}).join('')}`}).join('')}</div>`},
+ left(e){const b=CALC.weekLeft(weekNow());e.textContent=b==null?'':b>=0?`That leaves ${CALC.trim1(b)} hours a week for all work and everything you carry, paid or not.`:`That’s ${CALC.trim1(-b)} hours more than a week has. Something in this row is too high.`},
+ meter(e){const p=CALC.plan(weekNow(),things()),b=p.left,max=Math.max(b||0,p.hours,1);
+  e.innerHTML=`<p style="max-width:none"><b>${CALC.planSentence(weekNow(),things())}</b></p><div class="track"><i class="${p.state==='over'?'over':''}" style="width:${p.hours/max*100}%"></i>${b>0?`<u class="soft" style="left:${p.comfortable/max*100}%" ></u>`:''}${p.state==='over'&&b>0?`<u style="left:${b/max*100}%"></u>`:''}</div>${b>0?`<p class="small">The mark at ${CALC.trim1(p.comfortable)} is four fifths of it. Stop there and a bad week has somewhere to go.</p>`:''}`},
+ phrase(e){e.textContent=CALC.isAvoiding(get('commit',`goals.${e.dataset.k}.goal`)||'')?'This is phrased as something to avoid. Goals phrased as something to do held up better over a year, 58.9% against 47.1%. What would you be doing instead?':''},
+ fcsum(e){const f=castsNow().filter(x=>x.chance!=null),s=CALC.ledger(things());e.textContent=(f.length?`By your own numbers, about ${CALC.expected(f).toFixed(1)} of these ${f.length} will happen.`:'')+(f.length&&s.started>2?` For comparison, you finished ${s.finished} of the ${s.started} things you started in 2026.`:'')},
+ brier(e){e.textContent=CALC.scoreSentence(castsNow())}
+};
+function live(){$$('[data-live]').forEach(e=>{const f=LIVE[e.dataset.live];f&&f(e)});nav()}
+let tick=0;const soon=()=>{if(!tick)tick=requestAnimationFrame(()=>{tick=0;live()})};
+const fit=e=>{e.style.height='auto';e.style.height=e.scrollHeight+2+'px'};
+
+/* ---------- the picture ---------- */
+function draw(el,things,feel,first){
+ const W=el.clientWidth;if(!W)return;const a=ARCS.layout(W,innerWidth,things,feel),wide=innerWidth>=1240,mid=W>=620,s=CALC.ledger(things);
+ let o=a.months.map(m=>`<text x="${m.x.toFixed(1)}" y="${m.y.toFixed(1)}" text-anchor="${m.anchor}" fill="#c3dad7">${m.label}</text>${m.ray.dot?`<circle cx="${m.ray.x.toFixed(1)}" cy="${m.ray.y.toFixed(1)}" r="1.6" fill="#5e9693"/>`:`<path d="M${m.ray.x1} ${m.ray.y1}L${m.ray.x2} ${m.ray.y2}" stroke="${m.ray.colour}" stroke-width="3.5" stroke-linecap="round"/>`}`).join('')+a.rings.map(d=>`<path d="${d}" fill="none" stroke="#2f666b" stroke-width="5"/>`).join('');
+ a.arcs.forEach((p,i)=>{o+=`<path class="${first?'draw':''}" pathLength="1" style="animation-delay:${(a.arcs.length-i)*45}ms" d="${p.d}" fill="none" stroke="${p.colour}" stroke-width="${p.width}"><title>${esc(p.name)}</title></path>${p.dot?`<circle cx="${p.dot.x.toFixed(1)}" cy="${p.dot.y.toFixed(1)}" r="${p.dot.r.toFixed(1)}" fill="${p.colour}"/>`:''}`;
+  if(p.along)o+=`<path id="ap${i}" d="${p.along}" fill="none"/><text fill="#f4f9f7"><textPath href="#ap${i}" startOffset="100%" text-anchor="end">${esc(p.name)}</textPath></text>`;
+  if(p.below)o+=`<text transform="translate(${p.below.x.toFixed(1)} ${p.below.y}) rotate(90)" fill="#0d3236">${esc(p.name)}</text>`});
+ if(s.listed)o+=`<text x="${a.cx}" y="${a.height-(wide?32:mid?29:21)}" text-anchor="middle" fill="#fff" style="font:500 ${wide?56:mid?42:32}px var(--serif)">${s.open}</text><text x="${a.cx}" y="${a.height-(mid?12:7)}" text-anchor="middle" fill="#d9e8e6" style="font-size:${wide?15:13}px">still open</text>`;
+ el.innerHTML=`<svg viewBox="0 0 ${a.width} ${a.height}" height="${a.height}" role="img" aria-label="${esc(s.listed?`${s.listed} things carried through 2026, ${s.open} still open: ${a.arcs.map(p=>p.name).join(', ')}`:'An empty half circle, January to December')}">${o}</svg>`;
+ const g=$('.ground'),lx=Math.min(a.cx,...a.arcs.filter(p=>p.below).map(p=>p.below.x+4.5));if(g){g.style.setProperty('--cx',a.cx+'px');g.style.setProperty('--lx',(lx<a.cx?lx:a.cx-80)+'px')}
+}
+const sampleThings=()=>Object.entries(SAMPLE.ledger.projects).map(([id,p])=>({id,name:p.name,start:p.start||null,end:p.end||null,state:p.state,hours:p.hours??null,feel:p.e??null}));
+function arcs(first){const el=$('#arcs');if(!el)return;el.dataset.sample?draw(el,sampleThings(),MK.map(m=>SAMPLE.gather.months[m].e),first):draw(el,things(),felt(),first)}
+
+/* ---------- getting around ---------- */
+const PAGES=[['overview','Overview'],...SIT.map(s=>[s.id,s.n]),['one-page','One page'],['check-ins','Check-ins']];
+const here=()=>{const h=location.hash.slice(1);return Object.hasOwn(V,h)?h:'overview'};
+function nav(){const h=here();const n=$('#nav');if(!n.children.length)n.innerHTML=PAGES.map(([id,t])=>`<a href="#${id}" class="${PROG[id]?'s':''}">${t}</a>`).join('');
+ PAGES.forEach(([id],i)=>{const a=n.children[i],s=SIT.find(x=>x.id===id),[x,y]=s?prog(id):[0,1];a.style.setProperty('--p',x/y);id===h?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');a.title=s?`${x} of ${y} answered`:''})}
+let shown='';
+function render(keep){
+ const h=here(),act=document.activeElement,id=keep&&act?.id,sel=id&&'selectionStart'in act?[act.selectionStart,act.selectionEnd]:null,y=scrollY,open=keep?$$('.proj .extra').map((e,i)=>e.hidden?-1:i):[];
+ document.body.dataset.year=h==='overview'||(EXTRA[h]?.[1]??SIT.find(s=>s.id===h)?.y??2027)===2027?'2027':'2026';$('#extra').value=EXTRA[h]?h:'';$('#nav').hidden=!!EXTRA[h]&&h!=='x-focus';
+ $('#view').innerHTML=V[h]();live();$$('textarea').forEach(fit);arcs(shown!==h||!keep);
+ if(keep){open.forEach(i=>{const e=$$('.proj .extra')[i];if(i>=0&&e){e.hidden=false;e.closest('.proj').classList.add('open');const m=e.closest('.proj').querySelector('[data-act=more]');m.textContent='Less';m.setAttribute('aria-expanded','true');$$('textarea',e).forEach(fit)}});if(id){const e=document.getElementById(id);if(e){e.focus({preventScroll:true});try{sel&&e.setSelectionRange(...sel)}catch{}}}scrollTo(0,y)}
+ else{scrollTo(0,0);$('#nav [aria-current]')?.scrollIntoView({inline:'center',block:'nearest'})}
+ shown=h;
+}
+addEventListener('hashchange',()=>render());
+let rw=innerWidth;addEventListener('resize',()=>{if(innerWidth===rw)return;rw=innerWidth;$$('textarea').forEach(fit);arcs();live()});
+document.fonts?.ready.then(()=>{$$('textarea').forEach(fit);arcs()});
+
+/* ---------- typing and pressing ---------- */
+function paint(e,v){const x=+e.max;e.classList.toggle('unset',v==null);if(v!=null)e.value=v;e.style.setProperty('--v',(v??x/2)/x*100+'%');if(e.nextElementSibling?.tagName==='OUTPUT')e.nextElementSibling.textContent=v==null?'–':v+(x===100?'%':'')}
+document.addEventListener('input',ev=>{const e=ev.target;if(!e.dataset?.p)return;let v=e.value;
+ if(e.dataset.t==='num')v=v===''||isNaN(+v)?null:+v;if(e.type==='range')paint(e,v);if(e.tagName==='TEXTAREA')fit(e);
+ put(e.dataset.d,e.dataset.p,v);});
+let tt;function toast(t,undo){const e=$('#toast');e.textContent=t;if(undo){const b=document.createElement('button');b.textContent='Undo';b.onclick=()=>{undo();e.hidden=true};e.append(b)}e.hidden=false;clearTimeout(tt);tt=setTimeout(()=>e.hidden=true,undo?8000:3600)}
+async function clip(t,ok){try{await navigator.clipboard.writeText(t);toast(ok)}catch{toast('Your browser blocked the copy. Select the text and copy it by hand.')}}
+const ACT={
+ seg(b){const g=b.closest('.seg'),d=g.dataset.sd,p=g.dataset.sp,v=b.dataset.n?+b.dataset.v:b.dataset.v,nv=get(d,p)===v?null:v;put(d,p,nv);$$('button',g).forEach(x=>x.setAttribute('aria-pressed',x===b&&nv!=null));
+  const f=g.closest('[data-fate]');if(f){const pr=projects().find(x=>x.id===f.dataset.fate);$('.fd',f).innerHTML=fdetail(pr);$('.fd input',f)?.focus()}},
+ tick(b){const v=!get(b.dataset.d,b.dataset.p);put(b.dataset.d,b.dataset.p,v);b.setAttribute('aria-pressed',v)},
+ more(b){const x=b.closest('.proj').querySelector('.extra');x.hidden=!x.hidden;b.closest('.proj').classList.toggle('open',!x.hidden);b.setAttribute('aria-expanded',!x.hidden);b.textContent=x.hidden?'More':'Less';$$('textarea',x).forEach(fit)},
+ add(b){const d=b.dataset.d,l=b.dataset.l,id='x'+Date.now().toString(36);put(d,`${l}.${id}`,{o:Date.now()});render(true);const f=$(`[data-p^="${l}.${id}."]`);f?.focus()},
+ gone(b){const d=b.dataset.d,p=b.dataset.p;put(d,p+'.gone',true);render(true);toast('Removed.',()=>{put(d,p+'.gone',null);render(true)})},
+ goal(){const n=Math.max(1,+get('commit','ng')||1,...goals().map(g=>+g.k));put('commit','ng',Math.min(3,n+1));render(true);$(`#${fid('commit',`goals.${Math.min(3,n+1)}.goal`)}`)?.focus()},
+ msg(){clip(MSG,'Copied. Paste it into WhatsApp and send it to three people.')},
+ sent(b){const v=!get('mirror','sent');put('mirror','sent',v);b.setAttribute('aria-pressed',v);b.textContent=v?'Sent':'Mark as sent'},
+ copy(b){const t=document.getElementById(b.dataset.for).value.trim();t?clip(t,'Copied. Now send it.'):toast('Write it first.')},
+ all(){clip(asText(outline(),true),'Copied everything.')},
+ kind(b){const id='x'+Date.now().toString(36);put('ledger','projects.'+id,{o:Date.now(),name:b.textContent});render(true);const f=$(`#${fid('ledger',`projects.${id}.name`)}`);f?.focus();f?.select()},
+ pack(b){const id=b.dataset.id;put('under','packs.'+id,!get('under','packs.'+id));render(true);$(`[data-act=pack][data-id=${id}]`)?.focus({preventScroll:true})},
+ deeper(b){const d=b.dataset.d,p=b.dataset.p,th=$('[data-th]',b.closest('.ask,.moment')),n=['1','2','3'].find(k=>!has(get(d,p+'_t.'+k+'.q')));if((get(d,p)||'').trim().length<12)return toast('Write something first, even two lines.');if(!n)return toast('Three follow-ups is enough for one question. Let it sit.');put(d,`${p}_t.${n}.q`,'(On the site, Claude writes this one from your answer.) When did that last happen, and what was the hour before it like?');th.innerHTML=thread(d,p);$$('textarea',th).forEach(fit);$('.follow:last-child textarea',th)?.focus()},
+ read(){toast('On the site this asks Claude.')},argue(){toast('On the site this asks Claude.')},word(){word()},
+ fill(){DOCS.forEach(d=>S[d]=clone(SAMPLE[d]));keep();render()},
+ wipe(){DOCS.forEach(d=>S[d]={});keep();render()},none(){},back(){history.length>1?history.back():location.hash='overview'},
+ save(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({review:2026,saved:new Date().toISOString(),answers:S})],{type:'application/json'}));a.download='2026 review copy.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9000);toast('Saved a copy. Keep it somewhere only you can open.')},
+ load(){const i=document.createElement('input');i.type='file';i.accept='.json,application/json';i.onchange=async()=>{try{const o=JSON.parse(await i.files[0].text());if(o.review!==2026||!isObj(o.answers))throw 0;DOCS.forEach(d=>S[d]=isObj(o.answers[d])?o.answers[d]:{});keep();render();toast('That copy is open.')}catch{toast('That file isn’t a copy of this review.')}};i.click()},
+ clear(b){if(b.dataset.sure){DOCS.forEach(d=>S[d]={});keep();render();return toast('Cleared.')}b.dataset.sure=1;b.textContent='Press again to clear it for good';setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent='Clear everything'}},5000)}};
+document.addEventListener('click',e=>{const b=e.target.closest?.('[data-act]');if(b&&!b.disabled)ACT[b.dataset.act]?.(b)});
+
+/* ---------- everything, in order: for Word, for copying, for Claude ---------- */
+function outline(){
+ const qa=(d,p,q,rows)=>({q,a:get(d,p),rows,more:['1','2','3'].filter(k=>has(get(d,p+'_t.'+k+'.q'))).map(k=>({q:get(d,p+'_t.'+k+'.q'),a:get(d,p+'_t.'+k+'.a')}))}),A=(d,k,r)=>qa(d,k,Q[d][k][0],r),lab=(o,v)=>o.find(x=>x[0]===v)?.[1]||'',sg=v=>v==null?'':v>0?'+'+v:v<0?'−'+-v:'0',mo=v=>v==='before'?'Before 2026':lab(MOPT.slice(1),v);
+ const F=(d,b,fs)=>fs.map(([f,l,h,r])=>qa(d,b+f,l,r||2));
+ return[
+ {id:'gather',t:'Gather',b:[A('gather','recall',5),{h:'Month by month'},{tab:['Month','What happened','Felt'],w:[16,72,12],r:MK.map((m,i)=>[MONTHS[i],get('gather',`months.${m}.t`),sg(get('gather',`months.${m}.e`))])},{h:'The numbers'},{tab:['','January 2026','Now'],w:[40,30,30],r:[...NUMS.map(([k,n])=>[n,get('gather',`nums.${k}.a`),get('gather',`nums.${k}.b`)]),...list('gather','numsx').map(x=>[x.n,x.a,x.b])]},A('gather','wrong',2),A('gather','missed'),A('gather','relive')]},
+ {id:'ledger',t:'Ledger',b:[{h:'What you were carrying'},{tab:['What','Started','Ended','Where it stands','Hours a week','Gave or took'],w:[30,14,14,16,12,14],r:projects().map(p=>[p.name+(has(p.role)?`\n${p.role}`:'')+(has(p.done)?`\nDone means: ${p.done}`:'')+(has(p.wait)?`\nWaiting: ${p.wait}`:''),mo(p.start),lab(EOPT.slice(1),p.end)||(isOpen(p)?'Still going':''),lab(STATE,p.state),p.hours,sg(p.e)])},...['finished','starts','relief','talk','busy','spend','offlist'].map(k=>A('ledger',k)),{h:'What mattered, and what got you'},{tab:['','Matters (0 to 10)','Got (0 to 10)'],w:[40,30,30],r:AREAS.map(([k,n])=>[n,get('ledger',`areas.${k}.m`),get('ledger',`areas.${k}.g`)])},A('ledger','gap'),A('ledger','domino')]},
+ {id:'replays',t:'Replays',b:[...MOMENTS.flatMap(([k,t])=>[{h:t},...F('replays',`m.${k}.`,MF.map(([f,l])=>[f,l,'',f==='title'?1:3])),...(k==='3'?[{q:'So which was it?',a:{gg:'Good call, good result',gb:'Good call, bad result',bg:'Bad call, good result',bb:'Bad call, bad result'}[get('replays','m.3.call')],rows:1}]:[])]),A('replays','thread')]},
+ {id:'under-the-year',t:'Under the year',b:[{h:'Five things that went right'},{tab:['What went right','Your part in it'],w:[50,50],r:['1','2','3','4','5'].map(k=>[get('under',`wins.${k}.w`),get('under',`wins.${k}.y`)])},...['most','cv','cost','pretend','approval','yes','sad','letdown','angry','again','older'].map(k=>A('under',k,4)),...packed().flatMap(([id,t,q])=>[{h:t},...q.map(([a],i)=>qa('under',`pack.${id}.${i+1}`,a,3))]),...(list('under','mine').length?[{h:'Written for you'},...list('under','mine').map(m=>qa('under',`mine.${m.id}.a`,m.q,4))]:[]),A('under','declare'),A('under','thanks',6),A('under','title',1)]},
+ {id:'mirror',t:'Mirror',b:[...['1','2','3'].flatMap(k=>[{h:has(get('mirror',`r.${k}.n`))?get('mirror',`r.${k}.n`):`Person ${k}`},...F('mirror',`r.${k}.`,[['guess','What you think they’ll say'],['said','What they said'],['gap','What surprised you']])]),...(list('mirror','people').length?[{h:'The people around you'},{tab:['Name','In 2027','What for'],w:[30,18,52],r:list('mirror','people').map(p=>[p.n,{more:'More',same:'Same',less:'Less'}[p.d],p.f])}]:[]),A('mirror','room'),...(get('mirror','read')?[{h:'What Claude noticed',ai:1},{ai:1,p:[...(get('mirror','read').patterns||[]),...(get('mirror','read').tensions||[])].map(x=>`${x.title}. ${x.text}`).concat(get('mirror','read').missing||[],get('mirror','read').question||[]).join('\n')},A('mirror','right')]:[])]},
+ {id:'three-2027s',t:'Three 2027s',b:[...['1','2','3'].flatMap(k=>[{h:get('paths',`lives.${k}.title`)||'Year '+k},...F('paths',`lives.${k}.`,[['line','In a line','',1],...LF.map(([f,l],i)=>[f,l,'',i?2:6])]),{tab:['How it rates','0 to 10'],w:[75,25],r:GAUGE.map(([g,l])=>[l,get('paths',`lives.${k}.${g}`)])}]),...Object.keys(Q.paths).map(k=>A('paths',k,k==='mainly'?2:3))]},
+ {id:'commit',t:'Commit',b:[{h:'Life first'},{tab:['Hours',''],w:[75,25],r:[...WEEK.map(([k,l])=>[l,get('commit','week.'+k)]),['Left for all work and every project, a week',CALC.weekLeft(weekNow())]]},{h:'What happens to each thing'},{tab:['What','Decision','Hours a week in 2027','Note'],w:[34,16,18,32],r:projects().filter(isOpen).map(p=>{const f=get('commit','fate.'+p.id)||{};return[p.name,lab(FATE,f.d),f.d==='keep'?f.h:'',f.d==='keep'?'':f.n]})},...['1','2','3'].filter(k=>k==='1'||has(get('commit',`goals.${k}.goal`))).flatMap(k=>[{h:'Goal '+k},...F('commit',`goals.${k}.`,[['goal','I will…'],['proof','I’ll know it’s done because…'],['own','I want this because…'],['weekly','Every week I will…'],['first','The first step is…'],['q1','True by the end of March','',1],['q2','True by the end of June','',1],['q3','True by the end of September','',1],['q4','True by the end of December','',1],['block','What will most likely get in the way'],['then','When that happens, I will…'],['stop','I’ll stop or change course if…']])]),{h:'Three habits'},...F('commit','hab.',[['keep','One to keep','',1],['start','One to start','',1],['stop','One to stop, and what you’ll do in its place','',2]]),...['trade','rule','badly','sign'].map(k=>A('commit',k,k==='badly'?6:3)),...(get('commit','argue')?[{h:'What Claude argued',ai:1},{ai:1,p:(get('commit','argue').objections||[]).map(x=>`${x.title}. ${x.text} Smallest fix: ${x.fix}`).concat(get('commit','argue').first||[],get('commit','argue').question||[]).join('\n')},A('commit','changing')]:[]),{h:'Forecasts'},{tab:['Forecast','How likely','Happened?'],w:[70,14,16],r:list('commit','fc').map(f=>[f.s,f.p!=null?f.p+'%':'',{yes:'Yes',no:'No'}[f.out]])},A('commit','letter',10),A('commit','line',1),A('commit','witness',1)]},
+ {id:'check-ins',t:'Check-ins',b:CHECK.flatMap(([k,t])=>[{h:t},...F('checkins',k+'.',CF)])}];
+}
+// blanks: keep unanswered questions. mine: only the person's own words, for checking quotes, so nothing that was filled in for them.
+const given=()=>new Set(get('meta','filled')||[]);
+function asText(o,blanks,mine){const G=given(),own=v=>mine?String(v??'').split('\n').filter(l=>!G.has(l.trim())).join('\n'):v;
+ if(mine)o=o.map(s=>({...s,b:s.b.map(b=>b.tab?{...b,r:b.r.map(r=>r.map(own))}:b.q?{...b,a:own(b.a)}:b)}));
+ return o.map(s=>{const L=[];for(const b of s.b){if(mine&&b.ai)continue;
+  if(b.h){if(!mine)L.push('\n### '+b.h)}else if(b.p)L.push(b.p);
+  else if(b.tab){const r=b.r.filter(r=>r.slice(1).some(has)||(!mine&&has(r[0])&&b.tab[0]==='What'));if(r.length)L.push(r.map(r=>'- '+r.map((c,i)=>has(c)?(i&&b.tab[i]&&!mine?b.tab[i]+': ':'')+String(c).replace(/\n/g,'; '):'').filter(Boolean).join(mine?' ':' | ')).join('\n'))}
+  else if(b.q){const any=has(b.a)||b.more?.length;if(!any&&!blanks)continue;L.push((mine?'':`\n**${b.q}**\n`)+(b.a??''));(b.more||[]).forEach(m=>L.push((mine?'':`\n*${m.q}*\n`)+(m.a??'')))}}
+  const t=L.join('\n').replace(/\n{3,}/g,'\n\n').trim();return t?(mine?t:`## ${s.t}\n${t}`):''}).filter(Boolean).join('\n\n')}
+
+/* ---------- a Word file, written by hand ---------- */
+const crcT=[...Array(256)].map((_,n)=>{for(let k=0;k<8;k++)n=n&1?0xEDB88320^(n>>>1):n>>>1;return n>>>0});
+function zip(files){const E=new TextEncoder,out=[],dir=[];let at=0;
+ for(const[n,s]of files){const nm=E.encode(n),b=E.encode(s);let c=~0;for(const x of b)c=crcT[(c^x)&255]^(c>>>8);c=~c>>>0;
+  const h=(sig,extra)=>{const v=new DataView(new ArrayBuffer(extra?46:30));let i=0;const w=(x,z)=>{z===4?v.setUint32(i,x,true):v.setUint16(i,x,true);i+=z};w(sig,4);if(extra)w(20,2);w(20,2);w(0x800,2);w(0,2);w(0,2);w(0x5D98,2);w(c,4);w(b.length,4);w(b.length,4);w(nm.length,2);w(0,2);if(extra){w(0,2);w(0,2);w(0,2);w(0,4);w(at,4)}return new Uint8Array(v.buffer)};
+  const l=h(0x04034b50);dir.push(h(0x02014b50,1),nm);out.push(l,nm,b);at+=l.length+nm.length+b.length}
+ const ds=dir.reduce((t,x)=>t+x.length,0),e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,ds,true);e.setUint32(16,at,true);
+ return new Blob([...out,...dir,new Uint8Array(e.buffer)],{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'})}
+function docx(o){
+ const X=s=>esc(String(s??'').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,'')),run=(s,b)=>String(s??'').split('\n').map((l,i)=>`<w:r>${b?'<w:rPr><w:b/></w:rPr>':''}${i?'<w:br/>':''}<w:t xml:space="preserve">${X(l)}</w:t></w:r>`).join('');
+ const P=(s,st,x='')=>`<w:p><w:pPr>${st?`<w:pStyle w:val="${st}"/>`:''}${x}</w:pPr>${run(s)}</w:p>`,ln='w:val="single" w:sz="4" w:space="1" w:color="B4C4C1"',lines=n=>Array.from({length:n},(_,i)=>`<w:p><w:pPr>${i<n-1?'<w:keepNext/>':''}<w:pBdr><w:bottom ${ln}/><w:between ${ln}/></w:pBdr><w:spacing w:before="0" w:after="0" w:line="460" w:lineRule="exact"/></w:pPr></w:p>`).join('')+'<w:p><w:pPr><w:spacing w:after="60" w:line="160" w:lineRule="exact"/></w:pPr></w:p>';
+ const TW=9638,T=b=>{const ws=b.w.map(x=>Math.round(TW*x/100)),blank=!b.r.some(r=>r.slice(1).some(has)),cell=(c,i,h)=>`<w:tc><w:tcPr><w:tcW w:w="${ws[i]}" w:type="dxa"/>${h?'<w:shd w:val="clear" w:color="auto" w:fill="E3ECEA"/>':''}</w:tcPr><w:p><w:pPr><w:spacing w:before="50" w:after="50"/></w:pPr>${run(c,h)}</w:p></w:tc>`,rows=b.r.length?b.r:Array(8).fill(b.tab.map(()=>''));
+  return`<w:tbl><w:tblPr><w:tblW w:w="${TW}" w:type="dxa"/><w:tblBorders>${['top','bottom','insideH','insideV'].map(k=>`<w:${k} w:val="single" w:sz="4" w:space="0" w:color="B4C4C1"/>`).join('')}</w:tblBorders><w:tblLayout w:type="fixed"/><w:tblCellMar><w:left w:w="90" w:type="dxa"/><w:right w:w="90" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${ws.map(w=>`<w:gridCol w:w="${w}"/>`).join('')}</w:tblGrid><w:tr><w:trPr><w:cantSplit/><w:tblHeader/></w:trPr>${b.tab.map((c,i)=>cell(c,i,1)).join('')}</w:tr>${rows.map(r=>`<w:tr><w:trPr><w:cantSplit/><w:trHeight w:val="${blank?560:360}"/></w:trPr>${b.tab.map((_,i)=>cell(r[i],i)).join('')}</w:tr>`).join('')}</w:tbl><w:p><w:pPr><w:spacing w:after="80"/></w:pPr></w:p>`};
+ const body=P('2026 review and 2027 plan','Title')+(name()?P(name(),'Lead'):'')+o.map((s,i)=>P(s.t,'Heading1',i?'<w:pageBreakBefore/>':'')+P(s.id==='check-ins'?'Four dates in 2027.':SIT.find(x=>x.id===s.id).lead,'Lead')+s.b.map(b=>b.h?P(b.h,'Heading2'):b.p?P(b.p):b.tab?T(b):P(b.q,'Heading3')+(has(b.a)?P(b.a):lines(b.rows||3))+(b.more||[]).map(m=>P(m.q,'Follow')+(has(m.a)?P(m.a):lines(2))).join('')).join('')).join('');
+ const st=(id,n,ppr,rpr,on='Normal')=>`<w:style w:type="paragraph" w:styleId="${id}"><w:name w:val="${n}"/><w:basedOn w:val="${on}"/><w:next w:val="Normal"/><w:qFormat/><w:pPr>${ppr}</w:pPr><w:rPr>${rpr}</w:rPr></w:style>`,ns='xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"',hd='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+ return zip([['[Content_Types].xml',`${hd}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>`],
+ ['_rels/.rels',`${hd}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="r1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>`],
+ ['word/_rels/document.xml.rels',`${hd}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="r1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`],
+ ['word/styles.xml',`${hd}<w:styles ${ns}><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:cs="Calibri" w:eastAsia="Calibri"/><w:color w:val="12282B"/><w:sz w:val="22"/><w:lang w:val="en-GB"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="120" w:line="276" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style>${st('Title','Title','<w:spacing w:before="0" w:after="60"/>','<w:rFonts w:ascii="Georgia" w:hAnsi="Georgia"/><w:color w:val="0D3236"/><w:sz w:val="56"/>')}${st('Lead','Lead','<w:spacing w:after="200"/>','<w:color w:val="47676A"/><w:sz w:val="24"/>')}${st('Heading1','heading 1','<w:keepNext/><w:spacing w:before="240" w:after="80"/><w:outlineLvl w:val="0"/>','<w:rFonts w:ascii="Georgia" w:hAnsi="Georgia"/><w:color w:val="C43A13"/><w:sz w:val="40"/>')}${st('Heading2','heading 2','<w:keepNext/><w:spacing w:before="320" w:after="100"/><w:outlineLvl w:val="1"/>','<w:rFonts w:ascii="Georgia" w:hAnsi="Georgia"/><w:color w:val="0D3236"/><w:sz w:val="30"/>')}${st('Heading3','heading 3','<w:keepNext/><w:spacing w:before="240" w:after="60"/><w:outlineLvl w:val="2"/>','<w:b/><w:color w:val="0D3236"/><w:sz w:val="23"/>')}${st('Follow','Follow-up','<w:keepNext/><w:spacing w:before="120" w:after="40"/>','<w:i/><w:color w:val="C43A13"/>')}</w:styles>`],
+ ['word/document.xml',`${hd}<w:document ${ns}><w:body>${body}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="600" w:footer="600" w:gutter="0"/></w:sectPr></w:body></w:document>`]])}
+function word(blank){const was=blank?clone(S):0;if(blank)DOCS.forEach(d=>S[d]={});const a=document.createElement('a');a.href=URL.createObjectURL(docx(outline()));if(blank)DOCS.forEach(d=>S[d]=was[d]);a.download=blank?'Blank year review.docx':'2026 review and 2027 plan.docx';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9000)}
+
+/* ---------- screens around the review. Layout only: nothing here signs anyone in ---------- */
+const solo=(cls,x)=>`<div class="solo ${cls}"><div>${x}</div></div>`,dots=n=>`<div class="steps" aria-label="Step ${n} of 4">${[1,2,3,4].map(i=>`<i class="${i<=n?'on':''}"></i>`).join('')}</div>`;
+const EXTRA={
+ 'x-landing':['Landing page',2027,()=>`<section class="sky"><div class="intro"><h1>2026 review, 2027 plan</h1><p>Seven sittings, one an evening. The first five close 2026 from the evidence. The last two build a 2027 that fits in your week.</p><div class="row"><button class="btn" data-act="none">Start your review</button><button class="quiet" data-act="none">Sign in</button></div></div><div class="arcs" id="arcs" data-sample="1"></div></section>
+  <section class="ground"><div class="cap"><p>A made-up year. Each arc is something she carried through 2026, from January on the left to December on the right. The 5 bright ones began in 2026 and are still open.</p></div><div class="tonight"><h2>Prefer paper?</h2><p>Every question, with room to write.</p><div class="row"><button class="quiet" data-act="blank">Download a blank copy</button></div></div></section>
+  <div class="wrap" style="padding-block:clamp(34px,5vw,64px)"><h2>What you’ll have at the end</h2><ul class="leaves">${SIT.map(s=>`<li><b>${s.n}</b>${s.leave}</li>`).join('')}<li><b>One page</b>The whole plan, put together from your own answers</li></ul></div>
+  <footer class="foot"><div class="wrap"><div><h2>Who can read what you write</h2><p style="margin-top:14px">Only you, when you’re signed in. Your answers are scrambled before they’re stored.</p><p class="small" style="margin-top:12px">[Name] runs this site and holds the key, so you’re trusting them not to look, the way you’d trust a friend with a diary.</p></div><div><h2>Where the method comes from</h2><dl class="srcs">${SRC.map(([a,b,u,n])=>`<div><dt>${a}</dt><dd>${b} <a href="${u}">${n}</a></dd></div>`).join('')}</dl></div></div></footer>`],
+ 'x-sign-in':['Sign in',2026,()=>solo('',`<h1>Sign in</h1><p class="lead">We’ll email you a six-digit code. There’s no password to remember.</p><div class="stack"><div><label class="lab" for="xe">Your email</label><input id="xe" type="email" autocomplete="email"></div><div><button class="btn" data-act="none">Send me a code</button></div><p class="or">or</p><div><button class="quiet" data-act="none">Continue with Google</button></div></div>`)],
+ 'x-code':['The code',2026,()=>solo('',`<h1>Check your email</h1><p class="lead">We sent a six-digit code to zawadi@example.com.</p><div class="stack"><div><label class="lab" for="xc">The code</label><input id="xc" class="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" value="4071"></div><div class="row"><button class="btn" data-act="none">Sign in</button><button class="link" data-act="none">Send another code</button><button class="link" data-act="none">Use a different email</button></div></div>`)],
+ 'x-welcome-1':['Welcome, step 1',2026,()=>solo('',`${dots(1)}<h1>First, you</h1><p class="lead">So the page can talk to you by name.</p><div class="stack"><div><label class="lab" for="xn">First name</label><input id="xn"></div><div><span class="lab">Which year are you closing?</span><div class="seg"><button aria-pressed="true">2026</button><button>2025</button></div></div><label style="display:flex;gap:12px;align-items:center"><input type="checkbox" style="width:22px;min-height:22px;flex:none;accent-color:#ff8d69"> I’m 18 or older</label><label style="display:flex;gap:12px;align-items:center"><input type="checkbox" style="width:22px;min-height:22px;flex:none;accent-color:#ff8d69"><span>I agree to my answers being kept in [region], the way the <a href="#x-welcome-1">privacy page</a> describes</span></label><div><button class="btn" data-act="none">Next</button></div></div>`)],
+ 'x-welcome-2':['Welcome, step 2',2026,()=>solo('',`${dots(2)}<h1>What was part of your 2026?</h1><p class="lead">Tick any that fit and a few more questions appear later. You can change this whenever you like.</p><div class="chips">${PACKS.map(([id,t],i)=>`<button type="button" aria-pressed="${i===3||i===4}">${t}</button>`).join('')}</div><div class="row" style="margin-top:28px"><button class="btn" data-act="none">Next</button><button class="link" data-act="none">Skip</button></div>`)],
+ 'x-welcome-3':['Welcome, step 3',2026,()=>solo('',`${dots(3)}<h1>When will you do it?</h1><p class="lead">It’s seven sittings. Nothing locks, so change your mind any time.</p><div class="stack"><div class="seg wide"><button aria-pressed="true">One an evening</button><button>One weekend</button><button>I’ll come and go</button></div><p class="help">Gather tonight, Commit on 30 December.</p><div class="row"><button class="btn" data-act="none">Put them in my calendar</button><button class="link" data-act="none">Skip</button></div></div>`)],
+ 'x-welcome-4':['Welcome, step 4',2026,()=>solo('',`${dots(4)}<h1>Ask three people tonight</h1><p class="lead">You’ll want an outside view by the fifth sitting, and replies take days. Each person gets a private link with three short questions. They don’t need an account.</p><div class="stack">${['First person','Second person','Third person'].map((p,i)=>`<div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:end"><div><label class="lab" for="xp${i}">${p}</label><input id="xp${i}" placeholder="Their name"></div><button class="quiet" data-act="none">Get the link</button></div>`).join('')}<div class="row"><button class="btn" data-act="none">Start with Gather</button><button class="link" data-act="none">I’ll do this later</button></div></div>`)],
+ 'x-focus':['One question at a time',2026,()=>`<div class="focus"><div class="mid"><div><h2><label for="xf">${Q.under.again[0]}</label></h2><p class="help" style="margin:12px 0 20px">${Q.under.again[1]}</p><textarea id="xf" rows="6">${esc(SAMPLE.under.again)}</textarea><div class="tools"><button type="button" class="link" data-act="none">Ask me a follow-up</button></div></div></div><div class="bar2"><button class="quiet" data-act="none">Back</button><span class="small">Under the year, 11 of 23</span><button class="btn" data-act="none">Next</button></div></div>`],
+ 'x-close':['End of a sitting',2026,()=>solo('',`<h1>That’s Gather done.</h1><p class="lead">You wrote about 12 months and looked up 8 numbers. Next is Ledger: list everything you were carrying, and where your hours went.</p><div class="row"><a class="btn" href="#ledger">Carry on now</a><button class="quiet" data-act="none">Remind me tomorrow</button></div>`)],
+ 'x-witness':['The page three people see',2027,()=>solo('dawn',`<h1>Zawadi asked for your outside view</h1><p class="lead">Zawadi is closing off 2026 and wants to hear from someone who was there. Three questions. Honest beats nice.</p><div class="stack">${['When did you see Zawadi at their best this year?','What does Zawadi do that gets in their own way?','What should Zawadi do less of in 2027?'].map((q,i)=>`<div><label class="lab" style="font-size:17px;color:var(--ink);font-weight:600" for="xw${i}">${q}</label><textarea id="xw${i}" rows="3"></textarea></div>`).join('')}<p class="small">Only Zawadi sees this. If they ask Claude to read their review, it reads your reply too.</p><div><button class="btn" data-act="none">Send it to Zawadi</button></div></div>`)],
+ 'x-support':['Someone to talk to',2027,()=>solo('dawn',`<h1>Someone to talk to</h1><p class="lead">If you’re thinking about ending your life or hurting yourself, or someone is hurting you, please talk to a person now. The review will keep.</p><ul class="lines"><li><span>Kenya Red Cross<br><span class="small">Free, day and night</span></span><a href="tel:1199">1199</a></li><li><span>Befrienders Kenya<br><span class="small">Call, SMS or WhatsApp. Monday to Friday, 9am to 5pm</span></span><a href="tel:+254722178177">0722 178 177</a></li></ul><p>If you’re in danger right now, call your local emergency number. Somewhere else? <a href="https://findahelpline.com/">Find a helpline in your country</a>.</p><div class="row" style="margin-top:26px"><button class="btn" data-act="back">Back to the review</button></div>`)]};
+for(const id in EXTRA)V[id]=EXTRA[id][2];
+ACT.blank=()=>word(true);
+$('#extra').innerHTML='<option value="">Choose</option>'+Object.entries(EXTRA).map(([id,[t]])=>`<option value="${id}">${t}</option>`).join('');
+$('#extra').onchange=e=>{if(e.target.value)location.hash=e.target.value};
+
+/* ---------- start ---------- */
+try{const old=JSON.parse(localStorage.getItem(KEY)||'null');if(isObj(old))DOCS.forEach(d=>S[d]=old[d]||{})}catch{}
+$('#status').textContent='Kept in this browser';
+render();
+}
+</script>
+</body>
+</html>

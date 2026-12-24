@@ -1,0 +1,35 @@
+import { useEffect } from 'react';
+import { router, SplashScreen, Stack } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
+import { useFonts } from 'expo-font';
+import { Literata_400Regular } from '@expo-google-fonts/literata/400Regular';
+import { Literata_500Medium } from '@expo-google-fonts/literata/500Medium';
+import { HankenGrotesk_400Regular } from '@expo-google-fonts/hanken-grotesk/400Regular';
+import { HankenGrotesk_500Medium } from '@expo-google-fonts/hanken-grotesk/500Medium';
+import { HankenGrotesk_600SemiBold } from '@expo-google-fonts/hanken-grotesk/600SemiBold';
+import { StoreProvider, useStore } from '@/store/store';
+import { onReminderPressed } from '@/reminders';
+
+void SplashScreen.preventAutoHideAsync();
+
+export default function Root() {
+  const [fonts] = useFonts({ Literata_400Regular, Literata_500Medium, HankenGrotesk_400Regular, HankenGrotesk_500Medium, HankenGrotesk_600SemiBold });
+  return fonts ? <StoreProvider><Pages /></StoreProvider> : null;
+}
+function Pages() {
+  const { ready, me } = useStore();
+  useEffect(() => { if (ready) void SplashScreen.hideAsync(); }, [ready]);
+  useEffect(() => onReminderPressed((kind, period) => router.push(kind === 'day' ? { pathname: '/review/[date]', params: { date: period } } : kind === 'year' ? '/year' : { pathname: '/close/[kind]/[period]', params: { kind, period } })), []);
+  if (!ready) return null;
+  return (
+    <>
+      <StatusBar style="auto" />
+      <Stack screenOptions={{ headerShown: false }}>
+        <Stack.Screen name="support" options={{ presentation: 'modal' }} />
+        <Stack.Screen name="sign-in" />
+        <Stack.Protected guard={!me.joined}><Stack.Screen name="hello" /></Stack.Protected>
+        <Stack.Protected guard={!!me.joined}><Stack.Screen name="(tabs)" /><Stack.Screen name="review/[date]" options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom' }} /><Stack.Screen name="close/[kind]/[period]" options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom' }} /><Stack.Screen name="wrap" options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom' }} /><Stack.Screen name="month-wrap/[period]" options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom' }} /><Stack.Screen name="day/[date]" /><Stack.Screen name="goal/[id]" /><Stack.Screen name="you" /></Stack.Protected>
+      </Stack>
+    </>
+  );
+}

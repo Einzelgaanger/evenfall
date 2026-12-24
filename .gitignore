@@ -1,0 +1,11 @@
+node_modules
+.env*
+!.env.example
+.next
+.expo
+dist
+apps/site/public/app
+apps/site/supabase/.temp
+apps/site/supabase/.branches
+.DS_Store
+*.tsbuildinfo
